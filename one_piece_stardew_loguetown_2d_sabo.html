@@ -1,0 +1,3864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>One Piece: Stardew Loguetown 2D (Sabo)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .stardew-panel {
+            background: linear-gradient(180deg, #f7e4bc 0%, #ebd09b 100%);
+            border: 4px solid #6b3714;
+            box-shadow: 0 6px 0 #3f1d09, inset 0 2px 0 #fff6e0;
+            border-radius: 10px;
+            color: #3f1d09;
+        }
+        .stardew-btn {
+            background: linear-gradient(180deg, #f9e8c5 0%, #e5c384 100%);
+            border: 3px solid #6b3714;
+            box-shadow: 0 3px 0 #3f1d09, inset 0 1px 0 #fff9eb;
+            border-radius: 8px;
+            color: #3f1d09;
+            font-weight: 700;
+            transition: transform 0.08s ease;
+            cursor: pointer;
+        }
+        .stardew-btn:hover {
+            filter: brightness(1.05);
+        }
+        .stardew-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3f1d09;
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas Principal do Jogo -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Janela Executável Windows (port.exe) sobreposta na tela do monitor -->
+    <div id="portExeWindow" class="hidden fixed z-30 flex flex-col rounded overflow-hidden shadow-2xl border-2 border-blue-700 bg-slate-100">
+        <div class="h-7 bg-gradient-to-b from-blue-600 to-blue-800 px-2.5 flex items-center justify-between text-white text-xs font-extrabold select-none shrink-0">
+            <div class="flex items-center gap-1.5 truncate">
+                <span>🪟</span>
+                <span>port.exe — https://myportifolio-72mc.onrender.com/</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <a href="https://myportifolio-72mc.onrender.com/" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 bg-blue-500 hover:bg-blue-400 rounded text-[10px] font-bold text-white">Abrir Aba ↗</a>
+                <button id="btnClosePortExe" class="px-2 py-0.5 bg-red-600 hover:bg-red-500 rounded text-[11px] font-black text-white cursor-pointer">✕</button>
+            </div>
+        </div>
+        <div id="portExeBody" class="relative w-full flex-1 overflow-hidden bg-slate-950 flex items-center justify-center">
+            <iframe id="portExeFrame" src="" title="port.exe" class="border-0 bg-white shrink-0 origin-center"></iframe>
+        </div>
+    </div>
+
+    <!-- HUD Superior Esquerdo: Missão & Controles -->
+    <div id="hudTopLeft" class="fixed top-3 left-3 z-20 stardew-panel px-4 py-2.5 max-w-md pointer-events-auto">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-950">
+            <span class="px-2 py-0.5 bg-amber-800 text-amber-100 rounded text-xs">Sabo</span>
+            <span id="questText">Explore Loguetown • [WASD/Setas] Andar • Siga ao sul até o Porto e o Going Merry</span>
+        </div>
+        <div class="mt-1 text-[11px] font-semibold text-amber-900 flex flex-wrap gap-2">
+            <span>[E / Espaço] Interagir</span>
+            <span>•</span>
+            <span>[M] Música</span>
+            <span>•</span>
+            <span>[Esc] Sair da Tela</span>
+        </div>
+    </div>
+
+    <!-- HUD Superior Direito: Relógio, Berries e Botões -->
+    <div id="hudTopRight" class="fixed top-3 right-3 z-20 flex flex-col items-end gap-2 pointer-events-auto">
+        <div class="stardew-panel px-3.5 py-2 min-w-[215px]">
+            <div class="flex items-center justify-between gap-3 border-b-2 border-amber-800/30 pb-1">
+                <div>
+                    <div id="hudDay" class="text-xs font-extrabold">Dia 1 • Verão</div>
+                    <div id="hudTime" class="text-sm font-black text-amber-950">09:30</div>
+                </div>
+                <div class="bg-amber-100/80 border-2 border-amber-800/40 rounded px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                    ☀️ Brisa Marinha
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 text-xs font-extrabold">
+                <span id="hudLocation" class="text-amber-900">Praça de Loguetown</span>
+                <span class="text-amber-950 font-black">฿ 602.000</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btnMusic" class="stardew-btn px-3 py-1.5 text-xs flex items-center gap-1.5">
+                <span id="musicIcon">🔇</span>
+                <span>Música</span>
+            </button>
+            <button id="btnGuide" class="stardew-btn px-3 py-1.5 text-xs flex items-center gap-1.5">
+                <span>❓</span>
+                <span>Guia</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Indicador Flutuante de Interação -->
+    <div id="interactPrompt" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-20 stardew-panel px-4 py-2 text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-xl">
+        <span class="px-2 py-0.5 bg-amber-800 text-amber-50 rounded text-xs">E</span>
+        <span id="interactLabel">Interagir</span>
+    </div>
+
+    <!-- Caixa de Diálogo Estilo Stardew Valley -->
+    <div id="dialogueBox" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl stardew-panel p-4 shadow-2xl">
+        <div class="flex items-start gap-4">
+            <div id="dialogueAvatar" class="w-16 h-16 rounded-lg bg-amber-200 border-2 border-amber-900 flex items-center justify-center text-3xl shrink-0">
+                🎩
+            </div>
+            <div class="flex-1">
+                <div class="flex items-center justify-between">
+                    <h3 id="dialogueSpeaker" class="font-extrabold text-base text-amber-950">Personagem</h3>
+                    <span id="dialogueRole" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-800/15 text-amber-900">Loguetown</span>
+                </div>
+                <p id="dialogueContent" class="mt-1.5 text-sm font-medium leading-relaxed text-amber-950"></p>
+                <div class="mt-3 flex justify-end gap-2">
+                    <button id="btnNextDialogue" class="stardew-btn px-4 py-1 text-xs">Continuar [E]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Guia Rápido -->
+    <div id="guideModal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="stardew-panel max-w-lg w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b-2 border-amber-800/30 pb-2">
+                <h2 class="text-lg font-black text-amber-950">🧭 Guia de Exploração • Loguetown</h2>
+                <button id="btnCloseGuide" class="stardew-btn px-2.5 py-1 text-xs">✕</button>
+            </div>
+            <div class="mt-3 space-y-2.5 text-sm text-amber-950">
+                <p><strong>1. Praça de Execução:</strong> Explore o monumental Castelo de Loguetown, a Plataforma de Execução de Gol D. Roger e converse com Smoker e os moradores.</p>
+                <p><strong>2. Avenida das 18 Lojas:</strong> Desça pelo pórtico de <em>Loguetown</em> e percorra a avenida de ladrilhos entre as 18 lojas (Espadas Ipponmatsu, Taverna Gold Roger, Cartografia, etc.).</p>
+                <p><strong>3. Going Merry no Porto:</strong> No cais sul, atravesse a prancha de madeira até o convés do <em>Going Merry</em> e entre pela porta da cabine na popa.</p>
+                <p><strong>4. Computador de Bordo:</strong> Dentro da cabine, interaja com o computador isolado à direita para focar na estação de trabalho com vista para o mar e navegar pelos projetos.</p>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button id="btnCloseGuideBottom" class="stardew-btn px-4 py-1.5 text-xs">Entendi!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles Touch Mobile -->
+    <div id="mobileControls" class="md:hidden fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+        <div class="grid grid-cols-3 gap-1.5 pointer-events-auto">
+            <div></div>
+            <button data-dir="up" class="stardew-btn w-12 h-12 flex items-center justify-center text-lg">▲</button>
+            <div></div>
+            <button data-dir="left" class="stardew-btn w-12 h-12 flex items-center justify-center text-lg">◀</button>
+            <button data-dir="down" class="stardew-btn w-12 h-12 flex items-center justify-center text-lg">▼</button>
+            <button data-dir="right" class="stardew-btn w-12 h-12 flex items-center justify-center text-lg">▶</button>
+        </div>
+        <button id="btnMobileInteract" class="stardew-btn px-5 py-4 text-sm pointer-events-auto">Interagir [E]</button>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURAÇÃO GERAL, ESTADO E ÁUDIO (WEB AUDIO API)
+        // =========================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const state = {
+            scene: 'OVERWORLD', // 'OVERWORLD' | 'CABIN' | 'COMPUTER'
+            player: {
+                x: 950,
+                y: 535,
+                speed: 245,
+                dir: 'down',
+                walkCycle: 0
+            },
+            cabinPlayer: {
+                x: 260,
+                y: 360,
+                speed: 215,
+                dir: 'right',
+                walkCycle: 0
+            },
+            keys: {},
+            touchDir: null,
+            nearbyInteractable: null,
+            dialogue: {
+                active: false,
+                speaker: '',
+                role: '',
+                avatar: '🎩',
+                lines: [],
+                index: 0
+            },
+            computerTab: 'projects',
+            computerButtons: [],
+            portExeOpen: false,
+            gameMinutes: 9 * 60 + 30,
+            timeAccumulator: 0
+        };
+
+        // Sistema de Áudio Ambiente Marítimo (Web Audio API)
+        let audioCtx = null;
+        let musicPlaying = false;
+        let musicInterval = null;
+
+        function toggleMusic() {
+            const iconEl = document.getElementById('musicIcon');
+            if (musicPlaying) {
+                musicPlaying = false;
+                if (musicInterval) clearInterval(musicInterval);
+                iconEl.textContent = '🔇';
+                return;
+            }
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                musicPlaying = true;
+                iconEl.textContent = '🔊';
+
+                const melody = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66];
+                let step = 0;
+                const playNote = () => {
+                    if (!musicPlaying || !audioCtx) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(melody[step % melody.length], audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.48);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                    step++;
+                };
+                playNote();
+                musicInterval = setInterval(playNote, 520);
+            } catch (err) {
+                console.warn('Áudio indisponível:', err);
+            }
+        }
+
+        // Visão Focada no Computador com Fundo Windows Realista, Janela do Going Merry + Teclado, Mouse, Mapas, Pergaminhos, Cadernos e Lápis
+        function drawFocusedComputerScene() {
+            state.computerButtons = [];
+
+            // Parede interna de tábuas de madeira do Going Merry
+            const cabinWallGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            cabinWallGrad.addColorStop(0, '#3b1a08');
+            cabinWallGrad.addColorStop(0.5, '#59290e');
+            cabinWallGrad.addColorStop(1, '#2d1305');
+            ctx.fillStyle = cabinWallGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Linhas verticais das tábuas da parede da cabine
+            ctx.strokeStyle = 'rgba(28, 12, 3, 0.38)';
+            ctx.lineWidth = 2;
+            for (let wx = 0; wx < canvas.width; wx += 64) {
+                ctx.beginPath();
+                ctx.moveTo(wx, 0);
+                ctx.lineTo(wx, canvas.height);
+                ctx.stroke();
+            }
+
+            // Janela estilo cabine do navio Going Merry (moldura naval com rebites de latão e travessas)
+            const winW = Math.min(1560, canvas.width - 48);
+            const winH = Math.max(240, Math.floor(canvas.height * 0.55));
+            const winX = Math.floor((canvas.width - winW) / 2);
+            const winY = 18;
+
+            // Céu azul pela janela
+            const skyGrad = ctx.createLinearGradient(0, winY, 0, winY + winH * 0.58);
+            skyGrad.addColorStop(0, '#38bdf8');
+            skyGrad.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(winX, winY, winW, winH);
+
+            // Silhueta da Cidade de Loguetown à esquerda pela janela
+            ctx.fillStyle = '#f8fafc';
+            const cityBaseY = winY + Math.floor(winH * 0.58);
+            const cityBuildings = [
+                { ox: 12, w: 30, h: 46, roof: '#991b1b' },
+                { ox: 46, w: 36, h: 56, roof: '#1d4ed8' },
+                { ox: 86, w: 28, h: 48, roof: '#475569' }
+            ];
+            cityBuildings.forEach((cb) => {
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillRect(winX + cb.ox, cityBaseY - cb.h, cb.w, cb.h);
+                ctx.fillStyle = cb.roof;
+                ctx.fillRect(winX + cb.ox - 2, cityBaseY - cb.h - 7, cb.w + 4, 7);
+            });
+
+            // Mar azul brilhante na metade inferior da janela do navio
+            const winSeaGrad = ctx.createLinearGradient(0, cityBaseY, 0, winY + winH);
+            winSeaGrad.addColorStop(0, '#0284c7');
+            winSeaGrad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = winSeaGrad;
+            ctx.fillRect(winX, cityBaseY, winW, winY + winH - cityBaseY);
+
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 2;
+            const waveShift = Math.sin(Date.now() * 0.0022) * 10;
+            for (let wy = cityBaseY + 12; wy < winY + winH - 8; wy += 14) {
+                for (let wx = winX + 18; wx < winX + winW - 45; wx += 68) {
+                    ctx.beginPath();
+                    ctx.moveTo(wx + waveShift, wy);
+                    ctx.lineTo(wx + 28 + waveShift, wy);
+                    ctx.stroke();
+                }
+            }
+
+            // Moldura naval robusta de madeira e latão da janela do Going Merry
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(winX, winY, winW, winH);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(winX, winY, winW, winH);
+
+            // Divisórias verticais da janela do navio (3 painéis)
+            [winX + Math.floor(winW * 0.33), winX + Math.floor(winW * 0.67)].forEach((divX) => {
+                ctx.fillStyle = '#3f1d09';
+                ctx.fillRect(divX - 5, winY, 10, winH);
+                ctx.fillStyle = '#eab308';
+                ctx.beginPath();
+                ctx.arc(divX, winY + 14, 2.5, 0, Math.PI * 2);
+                ctx.arc(divX, winY + winH - 14, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Tampo da mesa de madeira bem delimitado na parte inferior
+            const deskY = winY + winH + 10;
+            const deskGrad = ctx.createLinearGradient(0, deskY, 0, canvas.height);
+            deskGrad.addColorStop(0, '#7c370c');
+            deskGrad.addColorStop(0.18, '#662b08');
+            deskGrad.addColorStop(1, '#3f1804');
+            ctx.fillStyle = deskGrad;
+            ctx.fillRect(0, deskY, canvas.width, canvas.height - deskY);
+
+            // Borda frontal e moldura superior delimitando claramente a mesa
+            ctx.fillStyle = '#9a4409';
+            ctx.fillRect(0, deskY, canvas.width, 8);
+            ctx.strokeStyle = '#230d02';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, deskY);
+            ctx.lineTo(canvas.width, deskY);
+            ctx.moveTo(0, deskY + 8);
+            ctx.lineTo(canvas.width, deskY + 8);
+            ctx.stroke();
+
+            // Tábuas longitudinais da mesa
+            ctx.strokeStyle = 'rgba(28, 10, 2, 0.35)';
+            ctx.lineWidth = 1.5;
+            for (let gy = deskY + 38; gy < canvas.height; gy += 36) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(canvas.width, gy);
+                ctx.stroke();
+            }
+
+            // =========================================================================
+            // MONITOR MAIOR (LARGURA E ALTURA AMPLIADAS) + TECLADO COM TECLAS MENORES
+            // =========================================================================
+            const monH = Math.min(650, Math.floor(canvas.height * 0.72));
+            const monW = Math.min(960, Math.floor(monH * 1.46));
+            const monX = Math.floor((canvas.width - monW) / 2);
+            const monY = Math.max(22, deskY - monH + 18);
+
+            // Sombra oval da base do monitor sobre a mesa
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(monX + monW / 2, monY + monH + 26, monW * 0.44, 13, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Suporte e base do monitor
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(monX + monW / 2 - 54, monY + monH, 108, 20);
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.fillRect(monX + monW / 2 - 114, monY + monH + 18, 228, 13);
+            ctx.strokeRect(monX + monW / 2 - 114, monY + monH + 18, 228, 13);
+
+            // Moldura externa do monitor com LED verde
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.roundRect(monX, monY, monW, monH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // LED verde de energia no canto inferior direito da moldura
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(monX + monW - 20, monY + monH - 10, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Teclado mecânico com quadrados (teclas) menores e bem definidos
+            const kbW = Math.min(620, Math.floor(canvas.width * 0.45));
+            const kbH = 74;
+            const kbX = Math.floor(monX + (monW - kbW) / 2 - 34);
+            const kbY = Math.min(canvas.height - kbH - 8, monY + monH + 42);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.fillRect(kbX + 5, kbY + 6, kbW, kbH);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.fillRect(kbX, kbY, kbW, kbH);
+            ctx.strokeRect(kbX, kbY, kbW, kbH);
+
+            // 4 fileiras de teclas menores (quadrados mais compactos)
+            ctx.fillStyle = '#475569';
+            for (let row = 0; row < 4; row++) {
+                const ky = kbY + 9 + row * 15;
+                for (let kx = kbX + 10; kx < kbX + kbW - 20; kx += 20) {
+                    const keyW = (row === 3 && kx > kbX + kbW * 0.30 && kx < kbX + kbW * 0.58) ? 92 : 15;
+                    ctx.fillRect(kx, ky, keyW, 10);
+                    if (keyW > 20) kx += 76;
+                }
+            }
+
+            // Mouse proporcional ao lado direito do teclado
+            const mouseX = kbX + kbW + 24;
+            const mouseY = kbY + 2;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.beginPath();
+            ctx.roundRect(mouseX + 5, mouseY + 5, 50, 72, 15);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(mouseX, mouseY, 50, 72, 15);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(mouseX + 4, mouseY + 29);
+            ctx.lineTo(mouseX + 46, mouseY + 29);
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(mouseX + 21, mouseY + 9, 8, 16);
+
+            // Objetos BEM MAIORES sobre a mesa ao redor do teclado (Mapas, Pergaminhos, Cadernos, Lápis e Canetões)
+            const leftDeskX = Math.max(24, kbX - 295);
+            const itemsY = deskY + 20;
+            if (kbX - leftDeskX > 140) {
+                // Mapa náutico grande à esquerda
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+                ctx.fillRect(leftDeskX + 5, itemsY + 5, 175, 118);
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 3;
+                ctx.fillRect(leftDeskX, itemsY, 175, 118);
+                ctx.strokeRect(leftDeskX, itemsY, 175, 118);
+
+                // Ilhas e rota pontilhada no mapa
+                ctx.fillStyle = '#86efac';
+                ctx.beginPath();
+                ctx.ellipse(leftDeskX + 45, itemsY + 42, 20, 14, 0.2, 0, Math.PI * 2);
+                ctx.ellipse(leftDeskX + 130, itemsY + 78, 22, 15, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(leftDeskX + 22, itemsY + 90);
+                ctx.quadraticCurveTo(leftDeskX + 88, itemsY + 45, leftDeskX + 148, itemsY + 28);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Dois pergaminhos enrolados grandes com fita vermelha
+                ctx.fillStyle = '#fde68a';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2.5;
+                ctx.fillRect(leftDeskX + 10, itemsY + 130, 155, 26);
+                ctx.strokeRect(leftDeskX + 10, itemsY + 130, 155, 26);
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(leftDeskX + 82, itemsY + 130, 12, 26);
+
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(leftDeskX + 22, itemsY + 162, 138, 22);
+                ctx.strokeRect(leftDeskX + 22, itemsY + 162, 138, 22);
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(leftDeskX + 85, itemsY + 162, 11, 22);
+
+                // Canetão azul, canetão preto e lápis amarelo maiores ao lado do mapa
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.fillRect(leftDeskX + 190, itemsY + 12, 14, 94);
+                ctx.strokeRect(leftDeskX + 190, itemsY + 12, 14, 94);
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillRect(leftDeskX + 190, itemsY + 12, 14, 22);
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(leftDeskX + 212, itemsY + 22, 14, 88);
+                ctx.strokeRect(leftDeskX + 212, itemsY + 22, 14, 88);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(leftDeskX + 212, itemsY + 22, 14, 20);
+
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(leftDeskX + 234, itemsY + 24, 10, 84);
+                ctx.strokeRect(leftDeskX + 234, itemsY + 24, 10, 84);
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.moveTo(leftDeskX + 234, itemsY + 24);
+                ctx.lineTo(leftDeskX + 239, itemsY + 10);
+                ctx.lineTo(leftDeskX + 244, itemsY + 24);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const rightDeskX = mouseX + 84;
+            if (canvas.width - rightDeskX > 150) {
+                // Caderno fechado grande capa dura à direita
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+                ctx.fillRect(rightDeskX + 32, itemsY + 5, 144, 102);
+                ctx.fillStyle = '#991b1b';
+                ctx.strokeStyle = '#2d1305';
+                ctx.lineWidth = 3;
+                ctx.fillRect(rightDeskX + 26, itemsY, 144, 102);
+                ctx.strokeRect(rightDeskX + 26, itemsY, 144, 102);
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(rightDeskX + 34, itemsY + 3, 8, 96);
+
+                // Caderno aberto grande com páginas pautadas
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2.5;
+                ctx.fillRect(rightDeskX + 6, itemsY + 82, 162, 86);
+                ctx.strokeRect(rightDeskX + 6, itemsY + 82, 162, 86);
+                ctx.beginPath();
+                ctx.moveTo(rightDeskX + 87, itemsY + 82);
+                ctx.lineTo(rightDeskX + 87, itemsY + 168);
+                ctx.stroke();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                for (let ly = itemsY + 98; ly < itemsY + 160; ly += 12) {
+                    ctx.beginPath();
+                    ctx.moveTo(rightDeskX + 16, ly);
+                    ctx.lineTo(rightDeskX + 78, ly);
+                    ctx.moveTo(rightDeskX + 96, ly);
+                    ctx.lineTo(rightDeskX + 158, ly);
+                    ctx.stroke();
+                }
+
+                // Canetão vermelho, canetão amarelo e lápis verde maiores
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.fillRect(rightDeskX + 182, itemsY + 14, 14, 94);
+                ctx.strokeRect(rightDeskX + 182, itemsY + 14, 14, 94);
+                ctx.fillStyle = '#7f1d1d';
+                ctx.fillRect(rightDeskX + 182, itemsY + 14, 14, 22);
+
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(rightDeskX + 204, itemsY + 22, 14, 88);
+                ctx.strokeRect(rightDeskX + 204, itemsY + 22, 14, 88);
+                ctx.fillStyle = '#a16207';
+                ctx.fillRect(rightDeskX + 204, itemsY + 22, 14, 20);
+
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(rightDeskX + 226, itemsY + 26, 10, 84);
+                ctx.strokeRect(rightDeskX + 226, itemsY + 26, 10, 84);
+            }
+
+            // =========================================================================
+            // TELA INTERNA DO MONITOR: ÁREA DE TRABALHO DO WINDOWS + PORT.EXE
+            // =========================================================================
+            const scrX = monX + 14;
+            const scrY = monY + 14;
+            const scrW = monW - 28;
+            const scrH = monH - 36;
+
+            // Papel de parede clássico do Windows (Céu azul + nuvens + colina verde)
+            const winSkyGrad = ctx.createLinearGradient(0, scrY, 0, scrY + scrH * 0.65);
+            winSkyGrad.addColorStop(0, '#1d4ed8');
+            winSkyGrad.addColorStop(0.55, '#3b82f6');
+            winSkyGrad.addColorStop(1, '#93c5fd');
+            ctx.fillStyle = winSkyGrad;
+            ctx.fillRect(scrX, scrY, scrW, scrH);
+
+            // Nuvens suaves no papel de parede Windows
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+            [
+                [scrX + scrW * 0.25, scrY + scrH * 0.22, 42, 16],
+                [scrX + scrW * 0.30, scrY + scrH * 0.20, 32, 14],
+                [scrX + scrW * 0.72, scrY + scrH * 0.18, 48, 17],
+                [scrX + scrW * 0.78, scrY + scrH * 0.21, 34, 13]
+            ].forEach(([cx, cy, rw, rh]) => {
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Colina verde ondulada estilo Windows Bliss
+            const hillGrad = ctx.createLinearGradient(0, scrY + scrH * 0.5, 0, scrY + scrH);
+            hillGrad.addColorStop(0, '#4ade80');
+            hillGrad.addColorStop(0.45, '#22c55e');
+            hillGrad.addColorStop(1, '#15803d');
+            ctx.fillStyle = hillGrad;
+            ctx.beginPath();
+            ctx.moveTo(scrX, scrY + scrH * 0.62);
+            ctx.quadraticCurveTo(scrX + scrW * 0.42, scrY + scrH * 0.48, scrX + scrW, scrY + scrH * 0.68);
+            ctx.lineTo(scrX + scrW, scrY + scrH);
+            ctx.lineTo(scrX, scrY + scrH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Ícones da Área de Trabalho do Windows (incluindo o executável port.exe)
+            const desktopIcons = [
+                { x: scrX + 14, y: scrY + 12, icon: '💻', label: 'Meu Computador', isExe: false },
+                { x: scrX + 14, y: scrY + 72, icon: '📁', label: 'Meus Documentos', isExe: false },
+                { x: scrX + 14, y: scrY + 132, icon: '🗑️', label: 'Lixeira', isExe: false },
+                { x: scrX + 14, y: scrY + 194, icon: '🪟', label: 'port.exe', isExe: true }
+            ];
+
+            desktopIcons.forEach((ico) => {
+                const boxW = 78;
+                const boxH = 56;
+                if (ico.isExe) {
+                    // Destaque de seleção no ícone executável port.exe
+                    ctx.fillStyle = 'rgba(30, 64, 175, 0.45)';
+                    ctx.strokeStyle = 'rgba(191, 219, 254, 0.85)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(ico.x, ico.y, boxW, boxH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Ícone de janela executável Windows (.exe)
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(ico.x + 23, ico.y + 8, 32, 24);
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.fillRect(ico.x + 23, ico.y + 8, 32, 6);
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(ico.x + 23, ico.y + 8, 32, 24);
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '800 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ico.label, ico.x + boxW / 2 + 1, ico.y + 49);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(ico.label, ico.x + boxW / 2, ico.y + 48);
+
+                    state.computerButtons.push({
+                        x: ico.x,
+                        y: ico.y,
+                        w: boxW,
+                        h: boxH,
+                        action: 'open_port_exe'
+                    });
+                } else {
+                    ctx.font = '22px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ico.icon, ico.x + boxW / 2, ico.y + 28);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '700 11px Inter, sans-serif';
+                    ctx.fillText(ico.label, ico.x + boxW / 2 + 1, ico.y + 47);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(ico.label, ico.x + boxW / 2, ico.y + 46);
+                }
+            });
+
+            // Botão Sair [Esc] no canto superior direito da área de trabalho do Windows
+            const exitBtn = { x: scrX + scrW - 86, y: scrY + 10, w: 76, h: 24, action: 'exit' };
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(exitBtn.x, exitBtn.y, exitBtn.w, exitBtn.h, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Sair [Esc]', exitBtn.x + exitBtn.w / 2, exitBtn.y + 16);
+            state.computerButtons.push(exitBtn);
+
+            // Barra de Tarefas inferior do Windows com Botão Iniciar verde, atalho port.exe e Relógio
+            const tbH = 28;
+            const tbY = scrY + scrH - tbH;
+            const tbGrad = ctx.createLinearGradient(0, tbY, 0, tbY + tbH);
+            tbGrad.addColorStop(0, '#3b82f6');
+            tbGrad.addColorStop(0.2, '#1d4ed8');
+            tbGrad.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = tbGrad;
+            ctx.fillRect(scrX, tbY, scrW, tbH);
+
+            // Botão Iniciar verde clássico do Windows
+            const startGrad = ctx.createLinearGradient(0, tbY, 0, tbY + tbH);
+            startGrad.addColorStop(0, '#4ade80');
+            startGrad.addColorStop(0.5, '#16a34a');
+            startGrad.addColorStop(1, '#15803d');
+            ctx.fillStyle = startGrad;
+            ctx.fillRect(scrX, tbY, 84, tbH);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'italic 800 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('⊞ Iniciar', scrX + 42, tbY + 18);
+
+            // Botão na barra de tarefas para port.exe
+            const tbPortBtn = { x: scrX + 92, y: tbY + 3, w: 112, h: tbH - 6, action: 'open_port_exe' };
+            ctx.fillStyle = state.portExeOpen ? '#1e40af' : '#2563eb';
+            ctx.strokeStyle = '#93c5fd';
+            // Sincronizar posição da janela HTML port.exe centralizada dentro da tela do monitor sem zoom
+            const portWinEl = document.getElementById('portExeWindow');
+            const portFrameEl = document.getElementById('portExeFrame');
+            if (state.portExeOpen) {
+                const winX = scrX + 10;
+                const winY = scrY + 8;
+                const winW = scrW - 20;
+                const winH = scrH - tbH - 14;
+                portWinEl.classList.remove('hidden');
+                portWinEl.style.left = `${winX}px`;
+                portWinEl.style.top = `${winY}px`;
+                portWinEl.style.width = `${winW}px`;
+                portWinEl.style.height = `${winH}px`;
+
+                // Escala desktop 1280x720 ajustada ao tamanho interno da janela para tirar o zoom e centralizar
+                const bodyW = Math.max(200, winW - 4);
+                const bodyH = Math.max(150, winH - 28);
+                const desktopW = 1280;
+                const desktopH = 720;
+                const fitScale = Math.min(bodyW / desktopW, bodyH / desktopH);
+                portFrameEl.style.width = `${desktopW}px`;
+                portFrameEl.style.height = `${desktopH}px`;
+                portFrameEl.style.transform = `scale(${fitScale})`;
+            } else {
+                portWinEl.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btnMusic').addEventListener('click', toggleMusic);
+        document.getElementById('btnGuide').addEventListener('click', () => {
+            document.getElementById('guideModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseGuide').addEventListener('click', () => {
+            document.getElementById('guideModal').classList.add('hidden');
+        });
+        document.getElementById('btnCloseGuideBottom').addEventListener('click', () => {
+            document.getElementById('guideModal').classList.add('hidden');
+        });
+
+        // 18 Lojas maiores com arquitetura quadrada e perspectiva 2.5D sobre a rua estreita (Esquerda x=455..800, Direita x=1100..1445)
+        const shopsData = [
+            // Lado Esquerdo (9 lojas)
+            { x: 455, y: 1045, w: 345, h: 185, side: 'left', roof: '#7f1d1d', awning: '#b91c1c', itemType: 'swords', label: 'Espadas Ipponmatsu', desc: 'A lendária loja onde Zoro obteve a Sandai Kitetsu e a Yubashiri!' },
+            { x: 455, y: 1255, w: 345, h: 185, side: 'left', roof: '#14532d', awning: '#15803d', itemType: 'barrels', label: 'Armazém & Suprimentos', desc: 'Barris de água doce, cordas e provisões para atravessar a Reverse Mountain.' },
+            { x: 455, y: 1465, w: 345, h: 185, side: 'left', roof: '#581c87', awning: '#7e22ce', itemType: 'clothes', label: 'Alfaiataria East Blue', desc: 'Cartolas, capas e trajes sob medida para oficiais Revolucionários.' },
+            { x: 455, y: 1675, w: 345, h: 185, side: 'left', roof: '#92400e', awning: '#d97706', itemType: 'food', label: 'Padaria & Carne Assada', desc: 'Pães dourados e carne assada no espeto com aroma irresistível!' },
+            { x: 455, y: 1885, w: 345, h: 185, side: 'left', roof: '#115e59', awning: '#0f766e', itemType: 'potions', label: 'Botica & Ervas Marítimas', desc: 'Poções revitalizantes e remédios naturais preparados para longas viagens.' },
+            { x: 455, y: 2095, w: 345, h: 185, side: 'left', roof: '#9f1239', awning: '#be123c', itemType: 'food', label: 'Mercado de Tangerinas', desc: 'Frutas frescas do East Blue, incluindo mudas selecionadas de tangerineiras.' },
+            { x: 455, y: 2305, w: 345, h: 185, side: 'left', roof: '#3730a3', awning: '#4338ca', itemType: 'books', label: 'Livraria & Arquivos', desc: 'Enciclopédias marítimas, jornais do mundo e registros históricos.' },
+            { x: 455, y: 2515, w: 345, h: 185, side: 'left', roof: '#713f12', awning: '#a16207', itemType: 'swords', label: 'Ferraria & Âncoras', desc: 'Correntes de aço reforçado, canhões navais e ferragens pesadas.' },
+            { x: 455, y: 2725, w: 345, h: 185, side: 'left', roof: '#1e293b', awning: '#334155', itemType: 'barrels', label: 'Depósito Alfandegário', desc: 'Armazém comercial onde mercadores descarregam cargas do East Blue.' },
+            // Lado Direito (9 lojas)
+            { x: 1100, y: 1045, w: 345, h: 185, side: 'right', roof: '#1e3a8a', awning: '#1d4ed8', itemType: 'barrels', label: 'Taverna Gold Roger', desc: 'A famosa taverna do Raoul, onde o Rei dos Piratas brindou antes de partir.' },
+            { x: 1100, y: 1255, w: 345, h: 185, side: 'right', roof: '#075985', awning: '#0369a1', itemType: 'books', label: 'Cartografia & Log Pose', desc: 'Mapas náuticos detalhados e bússolas especiais da Grand Line.' },
+            { x: 1100, y: 1465, w: 345, h: 185, side: 'right', roof: '#7c2d12', awning: '#c2410c', itemType: 'barrels', label: 'Oficina de Reparos Navais', desc: 'Madeira Adam tratada, velas reforçadas e ferramentas de carpintaria.' },
+            { x: 1100, y: 1675, w: 345, h: 185, side: 'right', roof: '#172554', awning: '#1e40af', itemType: 'swords', label: 'Posto da Marinha', desc: 'Guarnição avançada do Capitão Smoker vigiando a saída para o porto.' },
+            { x: 1100, y: 1885, w: 345, h: 185, side: 'right', roof: '#854d0e', awning: '#ca8a04', itemType: 'potions', label: 'Joalheria & Tesouros', desc: 'Relógios de bolso, lunetas douradas e relíquias de todo o East Blue.' },
+            { x: 1100, y: 2095, w: 345, h: 185, side: 'right', roof: '#166534', awning: '#15803d', itemType: 'food', label: 'Restaurante Brisa do Mar', desc: 'Frutos do mar grelhados servidos de frente para o Cais Principal.' },
+            { x: 1100, y: 2305, w: 345, h: 185, side: 'right', roof: '#831843', awning: '#be185d', itemType: 'clothes', label: 'Galeria de Arte & Música', desc: 'Instrumentos musicais, violinos e pinturas de todas as ilhas.' },
+            { x: 1100, y: 2515, w: 345, h: 185, side: 'right', roof: '#3f6212', awning: '#4d7c0f', itemType: 'potions', label: 'Empório de Especiarias', desc: 'Temperos raros, chás aromáticos e conservas para longas travessias.' },
+            { x: 1100, y: 2725, w: 345, h: 185, side: 'right', roof: '#0f172a', awning: '#1e293b', itemType: 'books', label: 'Capitania dos Portos', desc: 'Controle de atracação e permissões de saída para a Reverse Mountain.' }
+        ];
+
+        // 16 NPCs com movimentação autônoma pela Praça, Avenida Estreita e Porto
+        const npcsData = [
+            {
+                id: 'smoker',
+                name: 'Capitão Smoker',
+                role: 'Marinha • Base de Loguetown',
+                avatar: '🚬',
+                x: 780, y: 530,
+                shirt: '#f8fafc', pants: '#1e293b', hair: '#e2e8f0', hasCap: true,
+                speed: 62, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.8,
+                bounds: { minX: 430, maxX: 1460, minY: 495, maxY: 880 },
+                dialogues: [
+                    'Hmph... Um oficial do Exército Revolucionário observando a Praça de Execução?',
+                    'Não cause tumulto na cidade ou a Marinha vai cercar todo o porto.'
+                ]
+            },
+            {
+                id: 'tashigi',
+                name: 'Sargento Tashigi',
+                role: 'Espadachim da Marinha',
+                avatar: '👓',
+                x: 845, y: 1150,
+                shirt: '#15803d', pants: '#1e293b', hair: '#1e293b', hasCap: true,
+                speed: 68, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.0,
+                bounds: { minX: 825, maxX: 1075, minY: 760, maxY: 1850 },
+                dialogues: [
+                    'Acabei de visitar a loja Espadas Ipponmatsu! Há lâminas lendárias lá dentro.',
+                    'Continue seguindo pela avenida de ladrilhos até o sul para ver o Going Merry atracado!'
+                ]
+            },
+            {
+                id: 'raoul',
+                name: 'Raoul',
+                role: 'Dono da Taverna Gold Roger',
+                avatar: '🍺',
+                x: 1055, y: 1160,
+                shirt: '#0284c7', pants: '#1e293b', hair: '#94a3b8',
+                speed: 52, walkCycle: 0, dirX: 0, dirY: -1, moveTimer: 2.2,
+                bounds: { minX: 825, maxX: 1075, minY: 970, maxY: 1650 },
+                dialogues: [
+                    'Bem-vindo à Taverna Gold Roger! Eu vi o próprio Rei dos Piratas sorrir naquela torre.'
+                ]
+            },
+            {
+                id: 'citizen_1',
+                name: 'Moradora de Loguetown',
+                role: 'Cidadã',
+                avatar: '👗',
+                x: 860, y: 1560,
+                shirt: '#9333ea', pants: '#1e293b', hair: '#ec4899',
+                speed: 72, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.4,
+                bounds: { minX: 825, maxX: 1075, minY: 1050, maxY: 2350 },
+                dialogues: [
+                    'Loguetown é conhecida como a cidade do começo e do fim! Todo pirata passa por aqui.'
+                ]
+            },
+            {
+                id: 'baker',
+                name: 'Mestre Padeiro',
+                role: 'Padaria & Carne Assada',
+                avatar: '🥖',
+                x: 845, y: 1785,
+                shirt: '#fef3c7', pants: '#78350f', hair: '#f59e0b',
+                speed: 56, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.9,
+                bounds: { minX: 825, maxX: 1075, minY: 1350, maxY: 2250 },
+                dialogues: [
+                    'Carne assada e pão quentinho saindo agora! Um garoto de chapéu de palha quase devorou o estoque todo!'
+                ]
+            },
+            {
+                id: 'merchant',
+                name: 'Mercador da Praça',
+                role: 'Barraca da Praça',
+                avatar: '🎪',
+                x: 1265, y: 690,
+                shirt: '#d97706', pants: '#1e293b', hair: '#78350f',
+                speed: 58, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 2.1,
+                bounds: { minX: 430, maxX: 1470, minY: 500, maxY: 890 },
+                dialogues: [
+                    'Bússolas, mapas e réplicas de cartazes de procura! Aproveite a vista da praça.'
+                ]
+            },
+            {
+                id: 'harbor_master',
+                name: 'Mestre do Cais',
+                role: 'Porto de Loguetown',
+                avatar: '⛵',
+                x: 1035, y: 2915,
+                shirt: '#0f766e', pants: '#1e293b', hair: '#334155', hasCap: true,
+                speed: 64, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 2.0,
+                bounds: { minX: 460, maxX: 1440, minY: 2885, maxY: 2938 },
+                dialogues: [
+                    'O Going Merry está logo ali no cais! Suba pela prancha central de madeira e siga pelo corredor até a cabine na popa.'
+                ]
+            },
+            {
+                id: 'marine_1',
+                name: 'Soldado da Marinha',
+                role: 'Patrulha da Praça',
+                avatar: '⚓',
+                x: 1120, y: 520,
+                shirt: '#f8fafc', pants: '#1d4ed8', hair: '#475569', hasCap: true,
+                speed: 74, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.1,
+                bounds: { minX: 440, maxX: 1480, minY: 480, maxY: 890 },
+                dialogues: [
+                    'Mantenha distância da Plataforma de Execução! Ordens diretas do Quartel-General.'
+                ]
+            },
+            {
+                id: 'marine_2',
+                name: 'Sentinela do Portão',
+                role: 'Guarda de Loguetown',
+                avatar: '🛡️',
+                x: 890, y: 840,
+                shirt: '#f8fafc', pants: '#1d4ed8', hair: '#1e293b', hasCap: true,
+                speed: 66, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.9,
+                bounds: { minX: 520, maxX: 1380, minY: 750, maxY: 1180 },
+                dialogues: [
+                    'Os muros da entrada de Loguetown foram reforçados para controlar o fluxo de piratas vindos do East Blue.'
+                ]
+            },
+            {
+                id: 'traveler_1',
+                name: 'Navegador Viajante',
+                role: 'Explorador',
+                avatar: '🧭',
+                x: 1040, y: 1380,
+                shirt: '#0369a1', pants: '#334155', hair: '#b45309',
+                speed: 68, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.3,
+                bounds: { minX: 825, maxX: 1075, minY: 980, maxY: 2150 },
+                dialogues: [
+                    'Comprei um mapa atualizado na Cartografia & Log Pose. A corrente para a Reverse Mountain está forte hoje!'
+                ]
+            },
+            {
+                id: 'citizen_2',
+                name: 'Comerciante Local',
+                role: 'Cidadão de Loguetown',
+                avatar: '🎩',
+                x: 940, y: 1980,
+                shirt: '#b91c1c', pants: '#1e293b', hair: '#713f12',
+                speed: 64, walkCycle: 0, dirX: 0, dirY: -1, moveTimer: 2.2,
+                bounds: { minX: 825, maxX: 1075, minY: 1450, maxY: 2650 },
+                dialogues: [
+                    'As lojas desta avenida sempre ficam lotadas quando novos bandos chegam antes da Grand Line.'
+                ]
+            },
+            {
+                id: 'citizen_3',
+                name: 'Jovem Aprendiz',
+                role: 'Ferreiro',
+                avatar: '🔨',
+                x: 860, y: 2580,
+                shirt: '#a16207', pants: '#1e293b', hair: '#0f172a',
+                speed: 75, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.8,
+                bounds: { minX: 825, maxX: 1075, minY: 2050, maxY: 2920 },
+                dialogues: [
+                    'Estamos forjando novas âncoras para os navios atracados no cais sul!'
+                ]
+            },
+            {
+                id: 'musician',
+                name: 'Violinista de Rua',
+                role: 'Artista',
+                avatar: '🎻',
+                x: 1050, y: 2380,
+                shirt: '#be185d', pants: '#1e293b', hair: '#fde047',
+                speed: 50, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.1,
+                bounds: { minX: 825, maxX: 1075, minY: 1850, maxY: 2880 },
+                dialogues: [
+                    'A música dos mares sempre acompanha os corações livres!'
+                ]
+            },
+            {
+                id: 'plaza_elder',
+                name: 'Ancião da Praça',
+                role: 'Testemunha Histórica',
+                avatar: '👴',
+                x: 680, y: 740,
+                shirt: '#475569', pants: '#1e293b', hair: '#f1f5f9',
+                speed: 45, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 2.6,
+                bounds: { minX: 430, maxX: 1460, minY: 510, maxY: 890 },
+                dialogues: [
+                    'Eu estava bem aqui na praça há 22 anos quando Gol D. Roger mudou o destino do mundo inteiro.'
+                ]
+            },
+            {
+                id: 'sailor_1',
+                name: 'Marinheiro Mercante',
+                role: 'Tripulante',
+                avatar: '⚓',
+                x: 860, y: 2915,
+                shirt: '#1d4ed8', pants: '#f8fafc', hair: '#78350f', hasCap: true,
+                speed: 62, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 2.0,
+                bounds: { minX: 470, maxX: 1430, minY: 2885, maxY: 2938 },
+                dialogues: [
+                    'Aquele navio com cabeça de carneiro é o Going Merry! Um belo barco.'
+                ]
+            },
+            {
+                id: 'chef_2',
+                name: 'Cozinheiro do Porto',
+                role: 'Restaurante Brisa do Mar',
+                avatar: '🍳',
+                x: 1045, y: 2160,
+                shirt: '#ffffff', pants: '#1e293b', hair: '#334155',
+                speed: 58, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 1.9,
+                bounds: { minX: 825, maxX: 1075, minY: 1750, maxY: 2750 },
+                dialogues: [
+                    'Peixe fresco pescado agora mesmo no porto de Loguetown!'
+                ]
+            },
+            {
+                id: 'plaza_lady_1',
+                name: 'Dama de Loguetown',
+                role: 'Moradora',
+                avatar: '👒',
+                x: 540, y: 630,
+                shirt: '#e11d48', pants: '#1e293b', hair: '#fde047',
+                speed: 60, walkCycle: 0, dirX: 1, dirY: 1, moveTimer: 2.0,
+                bounds: { minX: 410, maxX: 1490, minY: 480, maxY: 890 },
+                dialogues: [
+                    'O clima está perfeito hoje na Praça de Execução, mas a Marinha está em alerta máximo!'
+                ]
+            },
+            {
+                id: 'plaza_kid_1',
+                name: 'Garoto Admirador',
+                role: 'Morador Jovem',
+                avatar: '👦',
+                x: 1180, y: 780,
+                shirt: '#2563eb', pants: '#1e293b', hair: '#78350f',
+                speed: 82, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 1.5,
+                bounds: { minX: 440, maxX: 1480, minY: 520, maxY: 900 },
+                dialogues: [
+                    'Um dia eu também vou navegar até a Grand Line e encontrar o One Piece!'
+                ]
+            },
+            {
+                id: 'marine_3',
+                name: 'Oficial da Marinha',
+                role: 'Ronda da Avenida',
+                avatar: '🎖️',
+                x: 910, y: 1280,
+                shirt: '#f8fafc', pants: '#1e293b', hair: '#334155', hasCap: true,
+                speed: 68, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 2.1,
+                bounds: { minX: 825, maxX: 1075, minY: 950, maxY: 2450 },
+                dialogues: [
+                    'Estamos patrulhando todas as 18 lojas da avenida até o cais sul.'
+                ]
+            },
+            {
+                id: 'merchant_2',
+                name: 'Mercador de Especiarias',
+                role: 'Comerciante',
+                avatar: '🧺',
+                x: 1020, y: 2540,
+                shirt: '#65a30d', pants: '#3f1d09', hair: '#1e293b',
+                speed: 55, walkCycle: 0, dirX: -1, dirY: 1, moveTimer: 2.2,
+                bounds: { minX: 825, maxX: 1075, minY: 2150, maxY: 2910 },
+                dialogues: [
+                    'Chás aromáticos e conservas do East Blue para viagens longas!'
+                ]
+            },
+            {
+                id: 'dock_worker_1',
+                name: 'Estivador do Porto',
+                role: 'Cais Principal',
+                avatar: '📦',
+                x: 640, y: 2918,
+                shirt: '#ea580c', pants: '#1e293b', hair: '#451a03',
+                speed: 64, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.8,
+                bounds: { minX: 450, maxX: 1450, minY: 2888, maxY: 2938 },
+                dialogues: [
+                    'Acabamos de abastecer o depósito do porto com suprimentos frescos.'
+                ]
+            },
+            {
+                id: 'dock_worker_2',
+                name: 'Carpinteiro Naval',
+                role: 'Estaleiro de Loguetown',
+                avatar: '🪚',
+                x: 1270, y: 2912,
+                shirt: '#0284c7', pants: '#1e293b', hair: '#f59e0b',
+                speed: 60, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 2.0,
+                bounds: { minX: 480, maxX: 1450, minY: 2888, maxY: 2938 },
+                dialogues: [
+                    'Aquele navio caravela com figura de carneiro está em perfeitas condições para zarpar!'
+                ]
+            },
+            {
+                id: 'bard_plaza',
+                name: 'Trovador do East Blue',
+                role: 'Viajante',
+                avatar: '🎶',
+                x: 740, y: 610,
+                shirt: '#7c3aed', pants: '#1e293b', hair: '#facc15',
+                speed: 58, walkCycle: 0, dirX: 1, dirY: -1, moveTimer: 2.3,
+                bounds: { minX: 430, maxX: 1470, minY: 480, maxY: 880 },
+                dialogues: [
+                    'Canto sobre as lendas de Roger e os novos piratas que cruzam este portão!'
+                ]
+            },
+            {
+                id: 'sword_fan',
+                name: 'Colecionador de Lâminas',
+                role: 'Visitante',
+                avatar: '🗡️',
+                x: 865, y: 1120,
+                shirt: '#991b1b', pants: '#1e293b', hair: '#0f172a',
+                speed: 64, walkCycle: 0, dirX: 1, dirY: 1, moveTimer: 1.9,
+                bounds: { minX: 825, maxX: 1075, minY: 980, maxY: 1750 },
+                dialogues: [
+                    'As katanas da vitrine da Espadas Ipponmatsu são verdadeiras obras de arte!'
+                ]
+            },
+            {
+                id: 'fruit_seller',
+                name: 'Vendedora de Tangerinas',
+                role: 'Mercado de Tangerinas',
+                avatar: '🍊',
+                x: 855, y: 2180,
+                shirt: '#f97316', pants: '#1e293b', hair: '#7c2d12',
+                speed: 56, walkCycle: 0, dirX: 1, dirY: -1, moveTimer: 2.1,
+                bounds: { minX: 825, maxX: 1075, minY: 1880, maxY: 2620 },
+                dialogues: [
+                    'Tangerinas doces e ricas em vitamina C para evitar o escorbuto em alto-mar!'
+                ]
+            },
+            {
+                id: 'navigator_2',
+                name: 'Cartógrafo Aprendiz',
+                role: 'Cartografia & Log Pose',
+                avatar: '🗺️',
+                x: 1030, y: 1320,
+                shirt: '#0d9488', pants: '#1e293b', hair: '#475569',
+                speed: 62, walkCycle: 0, dirX: -1, dirY: 1, moveTimer: 2.0,
+                bounds: { minX: 825, maxX: 1075, minY: 1020, maxY: 1920 },
+                dialogues: [
+                    'Todas as rotas que saem do porto de Loguetown convergem para a Reverse Mountain.'
+                ]
+            },
+            {
+                id: 'plaza_guard_1',
+                name: 'Tenente da Marinha',
+                role: 'Guarda da Praça',
+                avatar: '⚔️',
+                x: 620, y: 495,
+                shirt: '#f8fafc', pants: '#1e293b', hair: '#64748b', hasCap: true,
+                speed: 64, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 1.9,
+                bounds: { minX: 410, maxX: 840, minY: 470, maxY: 880 },
+                dialogues: [
+                    'Ninguém sobe na Plataforma de Execução sem autorização do Capitão Smoker!'
+                ]
+            },
+            {
+                id: 'plaza_guard_2',
+                name: 'Cabo da Marinha',
+                role: 'Vigilância Leste',
+                avatar: '⚓',
+                x: 1290, y: 510,
+                shirt: '#f8fafc', pants: '#1d4ed8', hair: '#1e293b', hasCap: true,
+                speed: 66, walkCycle: 0, dirX: -1, dirY: 1, moveTimer: 2.0,
+                bounds: { minX: 1060, maxX: 1490, minY: 470, maxY: 880 },
+                dialogues: [
+                    'O movimento de navios vindos de todo o East Blue está intenso hoje.'
+                ]
+            },
+            {
+                id: 'plaza_citizen_3',
+                name: 'Historiador de Loguetown',
+                role: 'Pesquisador',
+                avatar: '📜',
+                x: 960, y: 690,
+                shirt: '#7c2d12', pants: '#1e293b', hair: '#cbd5e1',
+                speed: 52, walkCycle: 0, dirX: 1, dirY: -1, moveTimer: 2.4,
+                bounds: { minX: 520, maxX: 1380, minY: 540, maxY: 890 },
+                dialogues: [
+                    'Cada pedra desta praça guarda a memória do dia em que Roger proclamou a existência do One Piece.'
+                ]
+            },
+            {
+                id: 'plaza_citizen_4',
+                name: 'Florista da Praça',
+                role: 'Moradora',
+                avatar: '🌻',
+                x: 470, y: 790,
+                shirt: '#eab308', pants: '#1e293b', hair: '#b45309',
+                speed: 58, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 2.1,
+                bounds: { minX: 410, maxX: 1050, minY: 640, maxY: 890 },
+                dialogues: [
+                    'As flores da praça desabrocham com a brisa que sopra direto do porto!'
+                ]
+            },
+            {
+                id: 'ave_shopper_1',
+                name: 'Aventureiro Novato',
+                role: 'Caçador de Recompensas',
+                avatar: '🤠',
+                x: 890, y: 1480,
+                shirt: '#15803d', pants: '#3f1d09', hair: '#78350f',
+                speed: 74, walkCycle: 0, dirX: 0, dirY: 1, moveTimer: 1.7,
+                bounds: { minX: 825, maxX: 1075, minY: 1020, maxY: 2450 },
+                dialogues: [
+                    'Estou comprando suprimentos na avenida antes de tentar a sorte na Grand Line!'
+                ]
+            },
+            {
+                id: 'ave_shopper_2',
+                name: 'Alfaiate Aprendiz',
+                role: 'Alfaiataria East Blue',
+                avatar: '🧵',
+                x: 850, y: 1510,
+                shirt: '#7e22ce', pants: '#1e293b', hair: '#facc15',
+                speed: 60, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 2.0,
+                bounds: { minX: 825, maxX: 1075, minY: 1200, maxY: 2050 },
+                dialogues: [
+                    'Essa sua cartola e sobreturo têm um corte impecável!'
+                ]
+            },
+            {
+                id: 'ave_shopper_3',
+                name: 'Relojoeiro',
+                role: 'Joalheria & Tesouros',
+                avatar: '🕰️',
+                x: 1045, y: 1920,
+                shirt: '#ca8a04', pants: '#1e293b', hair: '#e2e8f0',
+                speed: 54, walkCycle: 0, dirX: -1, dirY: 1, moveTimer: 2.2,
+                bounds: { minX: 825, maxX: 1075, minY: 1550, maxY: 2480 },
+                dialogues: [
+                    'Temos lunetas de alcance longo e bússolas calibradas para navegar sob tempestades.'
+                ]
+            },
+            {
+                id: 'ave_marine_4',
+                name: 'Patrulheiro do Sul',
+                role: 'Marinha',
+                avatar: '🛡️',
+                x: 950, y: 2680,
+                shirt: '#f8fafc', pants: '#1d4ed8', hair: '#0f172a', hasCap: true,
+                speed: 70, walkCycle: 0, dirX: 0, dirY: -1, moveTimer: 1.9,
+                bounds: { minX: 825, maxX: 1075, minY: 1950, maxY: 2910 },
+                dialogues: [
+                    'Fique atento ao redor da Capitania dos Portos, estamos inspecionando todas as embarcações.'
+                ]
+            },
+            {
+                id: 'dock_fisher_1',
+                name: 'Pescador do Cais',
+                role: 'Porto de Loguetown',
+                avatar: '🎣',
+                x: 540, y: 2920,
+                shirt: '#0369a1', pants: '#1e293b', hair: '#94a3b8',
+                speed: 50, walkCycle: 0, dirX: 1, dirY: 0, moveTimer: 2.5,
+                bounds: { minX: 450, maxX: 900, minY: 2892, maxY: 2938 },
+                dialogues: [
+                    'Os peixes do East Blue adoram nadar perto do casco daquele navio de cabeça de ovelha!'
+                ]
+            },
+            {
+                id: 'dock_merchant_3',
+                name: 'Mercador Marítimo',
+                role: 'Cais Leste',
+                avatar: '🧭',
+                x: 1360, y: 2916,
+                shirt: '#b91c1c', pants: '#1e293b', hair: '#334155',
+                speed: 62, walkCycle: 0, dirX: -1, dirY: 0, moveTimer: 2.0,
+                bounds: { minX: 1010, maxX: 1460, minY: 2892, maxY: 2938 },
+                dialogues: [
+                    'Acabei de atracar vindo das Ilhas Conomi. Loguetown está mais movimentada do que nunca!'
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. DESENHO DO OVERWORLD 2D REALISTA E QUADRADO COM PERSPECTIVA 2.5D
+        // =========================================================================
+        // Função auxiliar para desenhar cerca branca EM PÉ (vertical 2.5D com postes, corrimão e sombra)
+        function drawUprightWhiteFence(x1, x2, baseY, height = 26, postStep = 16) {
+            const w = x2 - x1;
+            if (w <= 0) return;
+
+            // Sombra projetada da cerca no convés
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.34)';
+            ctx.fillRect(x1, baseY - 3, w, 7);
+
+            // Postes verticais em pé
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            for (let px = x1; px <= x2 - 5; px += postStep) {
+                ctx.fillRect(px, baseY - height, 5, height);
+                ctx.strokeRect(px, baseY - height, 5, height);
+            }
+            ctx.fillRect(x2 - 5, baseY - height, 5, height);
+            ctx.strokeRect(x2 - 5, baseY - height, 5, height);
+
+            // Travessa horizontal inferior e corrimão superior em pé
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(x1 - 2, baseY - 8, w + 4, 5);
+            ctx.strokeRect(x1 - 2, baseY - 8, w + 4, 5);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x1 - 2, baseY - height, w + 4, 6);
+            ctx.strokeRect(x1 - 2, baseY - height, w + 4, 6);
+        }
+
+        // Going Merry Completo no Cais Sul (Base, Convés, Cerca em Pé, Cabeça Maior e Mais Alta, Casinha com Corredor)
+        function drawGoingMerry2D(camX, camY) {
+            const cx = 950 - camX;
+            const dockEdgeY = 2947 - camY;
+
+            // Placa no cais antes da prancha
+            const signX = cx - 225;
+            const signY = dockEdgeY - 58;
+            ctx.fillStyle = '#5c2804';
+            ctx.fillRect(signX + 74, signY + 26, 10, 26);
+            ctx.fillStyle = '#b45309';
+            ctx.strokeStyle = '#3f1d09';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(signX, signY, 158, 28);
+            ctx.strokeRect(signX, signY, 158, 28);
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = '800 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('CAIS PRINCIPAL • GOING MERRY', signX + 79, signY + 18);
+
+            // Prancha de Embarque de Madeira (x: 920..980, y: 2945..3130)
+            ctx.fillStyle = '#92400e';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cx - 30, dockEdgeY - 2, 60, 185);
+            ctx.strokeRect(cx - 30, dockEdgeY - 2, 60, 185);
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 2;
+            for (let py = dockEdgeY + 14; py < dockEdgeY + 176; py += 16) {
+                ctx.beginPath();
+                ctx.moveTo(cx - 28, py);
+                ctx.lineTo(cx + 28, py);
+                ctx.stroke();
+            }
+
+            const shipY = dockEdgeY + 175;
+            const hullLeft = cx - 375;
+            const hullRight = cx + 385;
+
+            // Sombra na água e espuma sob o casco
+            ctx.fillStyle = 'rgba(7, 89, 133, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(cx, shipY + 202, 395, 28, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(cx, shipY + 204, 382, 25, 0, 0.08, Math.PI - 0.08);
+            ctx.stroke();
+
+            // Pescoço da figura de proa desenhado ATRÁS do casco e da faixa branca do navio
+            const headX = hullLeft - 36;
+            const headY = shipY - 18;
+            const neckGrad = ctx.createLinearGradient(headX, headY, hullLeft + 34, shipY + 170);
+            neckGrad.addColorStop(0, '#ffffff');
+            neckGrad.addColorStop(0.65, '#f1f5f9');
+            neckGrad.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = neckGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(hullLeft + 38, shipY + 172);
+            ctx.quadraticCurveTo(hullLeft - 14, shipY + 114, headX - 6, headY + 32);
+            ctx.lineTo(headX + 34, headY + 24);
+            ctx.quadraticCurveTo(hullLeft + 18, shipY + 92, hullLeft + 26, shipY + 124);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Casco principal de madeira em perspectiva 2.5D
+            const hullGrad = ctx.createLinearGradient(0, shipY + 114, 0, shipY + 204);
+            hullGrad.addColorStop(0, '#9a4409');
+            hullGrad.addColorStop(0.55, '#78350f');
+            hullGrad.addColorStop(1, '#451a03');
+            ctx.fillStyle = hullGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(hullLeft + 6, shipY + 114);
+            ctx.lineTo(hullRight - 6, shipY + 114);
+            ctx.quadraticCurveTo(hullRight - 14, shipY + 176, hullRight - 46, shipY + 202);
+            ctx.lineTo(hullLeft + 52, shipY + 202);
+            ctx.quadraticCurveTo(hullLeft + 14, shipY + 176, hullLeft + 6, shipY + 114);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tábuas horizontais do costado do casco
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2;
+            [134, 156, 178, 194].forEach((offY, idx) => {
+                const inset = idx * 8;
+                ctx.beginPath();
+                ctx.moveTo(hullLeft + 8 + inset, shipY + offY);
+                ctx.lineTo(hullRight - 8 - inset, shipY + offY);
+                ctx.stroke();
+            });
+
+            // Faixa branca estrutural curva e cinta cinza rebitada com portinholas
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(hullLeft + 52, shipY + 135, hullRight - hullLeft - 96, 20);
+            ctx.strokeRect(hullLeft + 52, shipY + 135, hullRight - hullLeft - 96, 20);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(hullLeft + 16, shipY + 106);
+            ctx.quadraticCurveTo(hullLeft + 38, shipY + 144, hullLeft + 76, shipY + 144);
+            ctx.lineTo(hullRight - 52, shipY + 144);
+            ctx.lineTo(hullRight - 52, shipY + 153);
+            ctx.lineTo(hullLeft + 74, shipY + 153);
+            ctx.quadraticCurveTo(hullLeft + 30, shipY + 153, hullLeft + 10, shipY + 114);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Portinholas de canhão e medalhões brancos na faixa lateral
+            [hullLeft + 118, hullLeft + 235, cx + 65, cx + 185].forEach((px, idx) => {
+                if (idx < 2) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 2.5;
+                    ctx.fillRect(px - 15, shipY + 133, 30, 26);
+                    ctx.strokeRect(px - 15, shipY + 133, 30, 26);
+                    ctx.fillStyle = '#475569';
+                    ctx.beginPath();
+                    ctx.arc(px, shipY + 146, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(px, shipY + 146, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(px, shipY + 146, 13, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            });
+
+            // Piso amplo do Convés em perspectiva 2.5D com gradiente de madeira
+            const deckGrad = ctx.createLinearGradient(0, shipY - 6, 0, shipY + 118);
+            deckGrad.addColorStop(0, '#9a4409');
+            deckGrad.addColorStop(0.5, '#b45309');
+            deckGrad.addColorStop(1, '#c25e0c');
+            ctx.fillStyle = deckGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(hullLeft + 12, shipY - 6);
+            ctx.lineTo(hullRight - 12, shipY - 6);
+            ctx.lineTo(hullRight - 6, shipY + 118);
+            ctx.lineTo(hullLeft + 6, shipY + 118);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Tábuas longitudinais e juntas do convés com profundidade
+            ctx.strokeStyle = '#5c2804';
+            ctx.lineWidth = 2;
+            for (let dy = shipY + 12; dy < shipY + 114; dy += 17) {
+                ctx.beginPath();
+                ctx.moveTo(hullLeft + 10, dy);
+                ctx.lineTo(hullRight - 10, dy);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(69, 26, 3, 0.45)';
+            ctx.lineWidth = 1.5;
+            for (let row = 0; row < 6; row++) {
+                const py = shipY + 12 + row * 17;
+                const shift = (row % 2) * 55;
+                for (let px = hullLeft + 45 + shift; px < hullRight - 45; px += 110) {
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(px, py + 17);
+                    ctx.stroke();
+                }
+            }
+
+            // Sombra interna da borda superior sobre o convés
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.25)';
+            ctx.fillRect(hullLeft + 12, shipY - 4, hullRight - hullLeft - 24, 10);
+            // Cerca branca EM PÉ na borda traseira esquerda (estendida até a prancha), entre a prancha e a casinha, e no canto direito da popa
+            drawUprightWhiteFence(hullLeft + 14, cx - 34, shipY - 4, 24, 15);
+            drawUprightWhiteFence(cx + 34, cx + 158, shipY - 4, 24, 15);
+            drawUprightWhiteFence(cx + 354, hullRight - 10, shipY - 4, 24, 10);
+
+            // Cerca branca EM PÉ na borda esquerda da proa (mesma cerca vertical da borda direita)
+            const bowEdgeX = hullLeft + 10;
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.35)';
+            ctx.fillRect(bowEdgeX - 2, shipY - 2, 8, 122);
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.fillRect(bowEdgeX, shipY - 6, 5, 124);
+            ctx.strokeRect(bowEdgeX, shipY - 6, 5, 124);
+            for (let fy = shipY - 2; fy <= shipY + 110; fy += 14) {
+                ctx.fillRect(bowEdgeX - 2, fy, 9, 5);
+                ctx.strokeRect(bowEdgeX - 2, fy, 9, 5);
+            }
+
+            // Cerca branca EM PÉ na borda direita da popa (ao lado da casinha)
+            const sternEdgeX = hullRight - 14;
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.35)';
+            ctx.fillRect(sternEdgeX - 2, shipY - 2, 8, 122);
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.fillRect(sternEdgeX, shipY - 6, 5, 124);
+            ctx.strokeRect(sternEdgeX, shipY - 6, 5, 124);
+            for (let fy = shipY - 2; fy <= shipY + 110; fy += 14) {
+                ctx.fillRect(sternEdgeX - 2, fy, 9, 5);
+                ctx.strokeRect(sternEdgeX - 2, fy, 9, 5);
+            }
+
+            // =========================================================================
+            // FIGURA DE PROA DA OVELHA MERRY (CABEÇA ACIMA E PESCOÇO ATRÁS DO NAVIO)
+            // =========================================================================
+
+            // Colarinho metálico no pescoço da Merry
+            ctx.fillStyle = '#94a3b8';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(headX - 5, headY + 32);
+            ctx.lineTo(headX + 33, headY + 24);
+            ctx.lineTo(headX + 36, headY + 38);
+            ctx.lineTo(headX - 2, headY + 46);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Cabeça GRANDE oval da ovelha com sombreamento 2.5D
+            const headGrad = ctx.createRadialGradient(headX - 14, headY - 14, 10, headX, headY, 60);
+            headGrad.addColorStop(0, '#ffffff');
+            headGrad.addColorStop(0.75, '#f1f5f9');
+            headGrad.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = headGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.ellipse(headX, headY, 58, 45, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Sombra suave na parte inferior do focinho
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(headX - 3, headY + 22, 46, 15, -0.08, 0, Math.PI);
+            ctx.fill();
+
+            // Olho expressivo grande e brilho
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.arc(headX - 20, headY - 10, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(headX - 21, headY - 10, 6.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(headX - 24, headY - 13, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Focinho e sorriso característico
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.arc(headX - 30, headY + 12, 14, 0.15, Math.PI * 0.85);
+            ctx.stroke();
+
+            // Chifre em espiral grande e texturizado
+            const hornGrad = ctx.createRadialGradient(headX + 25, headY - 16, 5, headX + 28, headY - 14, 32);
+            hornGrad.addColorStop(0, '#d6d3d1');
+            hornGrad.addColorStop(0.6, '#a8a29e');
+            hornGrad.addColorStop(1, '#78716c');
+            ctx.fillStyle = hornGrad;
+            ctx.strokeStyle = '#292524';
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.ellipse(headX + 28, headY - 15, 30, 22, -0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.arc(headX + 30, headY - 14, 14, 0.25, Math.PI * 1.75);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(headX + 31, headY - 14, 6.5, 0.5, Math.PI * 1.8);
+            ctx.stroke();
+
+            // Base inferior do mastro principal no convés (a parte aérea fica no overhead para passar por baixo)
+            const mastX = cx - 28;
+            ctx.fillStyle = 'rgba(45, 19, 5, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(mastX, shipY + 42, 28, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const mastGrad = ctx.createLinearGradient(mastX - 13, 0, mastX + 13, 0);
+            mastGrad.addColorStop(0, '#5c2804');
+            mastGrad.addColorStop(0.45, '#9a4409');
+            mastGrad.addColorStop(1, '#451a03');
+            ctx.fillStyle = mastGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(mastX - 13, shipY - 40, 26, 82);
+            ctx.strokeRect(mastX - 13, shipY - 40, 26, 82);
+
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(mastX - 14, shipY - 30, 28, 6);
+            ctx.strokeRect(mastX - 14, shipY - 30, 28, 6);
+            ctx.fillRect(mastX - 14, shipY + 15, 28, 6);
+            ctx.strokeRect(mastX - 14, shipY + 15, 28, 6);
+
+            // =========================================================================
+            // CABINE DA POPA (CASINHA COM CORREDOR FRONTAL, PORTA, VIGIAS, LARANJEIRAS E VELA LISTRADA)
+            // =========================================================================
+            const cabX = cx + 162;
+            const cabY = shipY - 82;
+            const cabW = 192;
+            const cabH = 128;
+
+            // Sombra da casinha no convés
+            ctx.fillStyle = 'rgba(28, 12, 3, 0.35)';
+            ctx.fillRect(cabX - 6, cabY + cabH - 2, cabW + 10, 12);
+
+            // Parede da cabine em tábuas verticais
+            ctx.fillStyle = '#6b3714';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cabX, cabY, cabW, cabH);
+            ctx.strokeRect(cabX, cabY, cabW, cabH);
+
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.6;
+            for (let vx = cabX + 18; vx < cabX + cabW; vx += 18) {
+                ctx.beginPath();
+                ctx.moveTo(vx, cabY + 2);
+                ctx.lineTo(vx, cabY + cabH - 2);
+                ctx.stroke();
+            }
+
+            // Porta com moldura dourada e degrau de acesso ao corredor
+            const doorX = cabX + 24;
+            const doorY = cabY + 46;
+            ctx.fillStyle = '#451a03';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 2.8;
+            ctx.fillRect(doorX, doorY, 48, 76);
+            ctx.strokeRect(doorX, doorY, 48, 76);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(doorX + 7, doorY + 8, 34, 26);
+            ctx.strokeRect(doorX + 7, doorY + 40, 34, 28);
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.arc(doorX + 39, doorY + 38, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#92400e';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2;
+            ctx.fillRect(doorX - 4, cabY + cabH - 6, 56, 8);
+            ctx.strokeRect(doorX - 4, cabY + cabH - 6, 56, 8);
+
+            // Duas vigias redondas com aro dourado e reflexo
+            [cabX + 108, cabX + 154].forEach((wx) => {
+                ctx.fillStyle = '#0284c7';
+                ctx.strokeStyle = '#eab308';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(wx, cabY + 36, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#7dd3fc';
+                ctx.beginPath();
+                ctx.arc(wx - 4, cabY + 32, 5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Balaustrada branca no terraço superior da casinha
+            drawUprightWhiteFence(cabX - 4, cabX + cabW + 4, cabY + 2, 14, 14);
+
+            // Mastro traseiro posicionado ATRÁS da vela listrada
+            const sternMastX = cabX + 124;
+            ctx.fillStyle = '#5c2804';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(sternMastX - 6, cabY - 122, 12, 122);
+            ctx.strokeRect(sternMastX - 6, cabY - 122, 12, 122);
+
+            // Bandeira verde da laranjeira no topo do mastro traseiro
+            ctx.fillStyle = '#15803d';
+            ctx.strokeStyle = '#052e16';
+            ctx.lineWidth = 2;
+            ctx.fillRect(sternMastX + 6, cabY - 118, 32, 18);
+            ctx.strokeRect(sternMastX + 6, cabY - 118, 32, 18);
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.arc(sternMastX + 22, cabY - 109, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Vela listrada vermelha e creme em perspectiva (na frente do mastro traseiro)
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cabX - 24, cabY - 34);
+            ctx.lineTo(cabX + cabW + 36, cabY - 114);
+            ctx.quadraticCurveTo(cabX + cabW + 48, cabY - 68, cabX + cabW + 38, cabY - 32);
+            ctx.quadraticCurveTo(cabX + 86, cabY - 40, cabX - 24, cabY - 34);
+            ctx.closePath();
+            ctx.clip();
+
+            const stripeCount = 11;
+            const totalW = cabW + 90;
+            const stripeW = totalW / stripeCount;
+            for (let i = 0; i < stripeCount; i++) {
+                ctx.fillStyle = i % 2 === 0 ? '#991b1b' : '#fef3c7';
+                ctx.fillRect(cabX - 30 + i * stripeW, cabY - 120, stripeW + 1, 95);
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cabX - 24, cabY - 34);
+            ctx.lineTo(cabX + cabW + 36, cabY - 114);
+            ctx.quadraticCurveTo(cabX + cabW + 48, cabY - 68, cabX + cabW + 38, cabY - 32);
+            ctx.quadraticCurveTo(cabX + 86, cabY - 40, cabX - 24, cabY - 34);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Verga diagonal superior da vela listrada
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cabX - 30, cabY - 32);
+            ctx.lineTo(cabX + cabW + 42, cabY - 116);
+            ctx.stroke();
+
+            // 5 Laranjeiras da Nami no terraço superior da casinha
+            [cabX + 22, cabX + 60, cabX + 96, cabX + 132, cabX + 168].forEach((tx, idx) => {
+                const r = idx % 2 === 1 ? 21 : 18;
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(tx - 3, cabY - 14, 6, 14);
+                const treeGrad = ctx.createRadialGradient(tx - 5, cabY - 26, 4, tx, cabY - 22, r);
+                treeGrad.addColorStop(0, '#22c55e');
+                treeGrad.addColorStop(1, '#14532d');
+                ctx.fillStyle = treeGrad;
+                ctx.strokeStyle = '#052e16';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(tx, cabY - 22, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f97316';
+                [[-6, -25], [6, -26], [0, -17], [-5, -18], [5, -18]].forEach(([ox, oy]) => {
+                    ctx.beginPath();
+                    ctx.arc(tx + ox, cabY + oy, 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            });
+        }
+
+        // Parte aérea do Mastro Principal, Verga, Vela Dobrada e Bandeira desenhada POR CIMA dos personagens
+        function drawGoingMerryMastOverhead(camX, camY) {
+            const cx = 950 - camX;
+            const dockEdgeY = 2947 - camY;
+
+            const shipY = dockEdgeY + 175;
+            const hullLeft = cx - 375;
+            const hullRight = cx + 385;
+            const mastX = cx - 28;
+
+            // Cerca branca EM PÉ na borda frontal do convés desenhada POR CIMA para o jogador passar por trás
+            drawUprightWhiteFence(hullLeft + 14, cx - 42, shipY + 118, 28, 15);
+            drawUprightWhiteFence(cx + 38, hullRight - 14, shipY + 118, 28, 15);
+
+            // Tronco superior do mastro
+            const mastGrad = ctx.createLinearGradient(mastX - 13, 0, mastX + 13, 0);
+            mastGrad.addColorStop(0, '#5c2804');
+            mastGrad.addColorStop(0.45, '#9a4409');
+            mastGrad.addColorStop(1, '#451a03');
+            ctx.fillStyle = mastGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(mastX - 13, shipY - 245, 26, 205);
+            ctx.strokeRect(mastX - 13, shipY - 245, 26, 205);
+
+            ctx.fillStyle = '#475569';
+            [-140, -85].forEach((my) => {
+                ctx.fillRect(mastX - 14, shipY + my, 28, 6);
+                ctx.strokeRect(mastX - 14, shipY + my, 28, 6);
+            });
+
+            // Escadas de corda (enxárcias) em perspectiva
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.72)';
+            ctx.lineWidth = 1.6;
+            [-1, 1].forEach((dir) => {
+                ctx.beginPath();
+                ctx.moveTo(mastX + dir * 13, shipY - 190);
+                ctx.lineTo(mastX + dir * 78, shipY + 34);
+                ctx.moveTo(mastX + dir * 20, shipY - 190);
+                ctx.lineTo(mastX + dir * 116, shipY + 34);
+                ctx.stroke();
+                for (let step = 0; step <= 13; step++) {
+                    const t = step / 13;
+                    const ry = (shipY - 190) + t * 224;
+                    const rx1 = mastX + dir * (13 + t * 65);
+                    const rx2 = mastX + dir * (20 + t * 96);
+                    ctx.beginPath();
+                    ctx.moveTo(rx1, ry);
+                    ctx.lineTo(rx2, ry);
+                    ctx.stroke();
+                }
+            });
+
+            // Cabos de sustentação (estais)
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(mastX, shipY - 215);
+            ctx.lineTo(hullLeft + 10, shipY - 10);
+            ctx.moveTo(mastX, shipY - 205);
+            ctx.lineTo(cx + 165, shipY - 72);
+            ctx.stroke();
+
+            // Verga inclinada e Vela Principal Realista
+            ctx.save();
+            ctx.translate(mastX, shipY - 178);
+            ctx.rotate(-0.13);
+
+            ctx.fillStyle = '#6b3714';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(-185, -7, 370, 13);
+            ctx.strokeRect(-185, -7, 370, 13);
+
+            const sailDrapeGrad = ctx.createLinearGradient(0, 4, 0, 58);
+            sailDrapeGrad.addColorStop(0, '#f8f3e6');
+            sailDrapeGrad.addColorStop(0.65, '#e7dcc5');
+            sailDrapeGrad.addColorStop(1, '#cbbba0');
+            ctx.fillStyle = sailDrapeGrad;
+            ctx.strokeStyle = '#44403c';
+            ctx.lineWidth = 2.2;
+
+            [
+                [-175, -95, 28],
+                [-95, 0, 48],
+                [0, 95, 46],
+                [95, 178, 28]
+            ].forEach(([x1, x2, sag]) => {
+                ctx.beginPath();
+                ctx.moveTo(x1, 6);
+                ctx.quadraticCurveTo((x1 + x2) / 2, 6 + sag, x2, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(120, 113, 108, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x1 + (x2 - x1) * 0.3, 6);
+                ctx.quadraticCurveTo(x1 + (x2 - x1) * 0.4, 6 + sag * 0.65, x1 + (x2 - x1) * 0.5, 6 + sag * 0.82);
+                ctx.moveTo(x2 - (x2 - x1) * 0.3, 6);
+                ctx.quadraticCurveTo(x2 - (x2 - x1) * 0.4, 6 + sag * 0.65, x1 + (x2 - x1) * 0.5, 6 + sag * 0.82);
+                ctx.stroke();
+                ctx.strokeStyle = '#44403c';
+                ctx.lineWidth = 2.2;
+            });
+
+            ctx.fillStyle = '#451a03';
+            [-175, -95, 0, 95, 175].forEach((kx) => {
+                ctx.fillRect(kx - 4, -8, 8, 17);
+            });
+            ctx.restore();
+
+            // Cesto da Gávea em perspectiva
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(mastX - 30, shipY - 218);
+            ctx.lineTo(mastX + 30, shipY - 218);
+            ctx.lineTo(mastX + 24, shipY - 194);
+            ctx.lineTo(mastX - 24, shipY - 194);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Bandeira Pirata do Luffy ondulando no topo do mastro
+            const waveFlag = Math.sin(Date.now() * 0.004) * 3;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(mastX + 6, shipY - 258);
+            ctx.quadraticCurveTo(mastX + 34, shipY - 262 + waveFlag, mastX + 60, shipY - 256 - waveFlag);
+            ctx.lineTo(mastX + 60, shipY - 224 - waveFlag);
+            ctx.quadraticCurveTo(mastX + 34, shipY - 230 + waveFlag, mastX + 6, shipY - 226);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(mastX + 22, shipY - 249);
+            ctx.lineTo(mastX + 44, shipY - 233);
+            ctx.moveTo(mastX + 44, shipY - 249);
+            ctx.lineTo(mastX + 22, shipY - 233);
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(mastX + 33, shipY - 241, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(mastX + 23, shipY - 246, 20, 3);
+            ctx.fillRect(mastX + 27, shipY - 249, 12, 3);
+        }
+
+        // Chão 100% em ladrilhos de pedra por toda a cidade, praça, lojas e porto
+        function drawTiledGround2D(camX, camY, viewW = canvas.width, viewH = canvas.height) {
+            const tile = 22;
+            const groundBottomY = 2947 - camY;
+            if (groundBottomY > 0) {
+                ctx.fillStyle = '#e5eaf0';
+                ctx.fillRect(0, 0, viewW, Math.min(viewH, groundBottomY));
+
+                const startX = Math.floor(camX / tile) * tile;
+                const startY = Math.floor(camY / tile) * tile;
+
+                // Linhas de rejunte suaves e uniformes por toda a praça, avenida e calçadas
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.22)';
+                ctx.lineWidth = 1.1;
+                for (let wy = startY; wy < Math.min(2947, camY + viewH + tile); wy += tile) {
+                    const sy = wy - camY;
+                    ctx.beginPath();
+                    ctx.moveTo(0, sy);
+                    ctx.lineTo(viewW, sy);
+                    ctx.stroke();
+                }
+                for (let wx = startX; wx < camX + viewW + tile; wx += tile) {
+                    const sx = wx - camX;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, 0);
+                    ctx.lineTo(sx, Math.min(viewH, groundBottomY));
+                    ctx.stroke();
+                }
+            }
+
+            // Padrão geométrico realista da Praça de Execução em perspectiva (anéis de calcário e arenito dourado)
+            const px = 950 - camX;
+            const py = 575 - camY;
+            if (py > -450 && py < viewH + 450) {
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.scale(1, 0.82);
+
+                // Faixas concêntricas de pedra polida e arenito dourado
+                const rings = [
+                    { r: 384, w: 18, fill: '#cbd5e1', stroke: '#64748b' },
+                    { r: 280, w: 28, fill: '#e6cfa3', stroke: '#a16207' },
+                    { r: 162, w: 14, fill: '#cbd5e1', stroke: '#64748b' }
+                ];
+                rings.forEach((ring) => {
+                    ctx.strokeStyle = ring.stroke;
+                    ctx.lineWidth = ring.w + 4;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = ring.fill;
+                    ctx.lineWidth = ring.w;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Juntas de blocos individuais ao longo de cada anel
+                    const segments = Math.floor((2 * Math.PI * ring.r) / 34);
+                    ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    for (let s = 0; s < segments; s++) {
+                        const a = (s / segments) * Math.PI * 2;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.cos(a) * (ring.r - ring.w * 0.5), Math.sin(a) * (ring.r - ring.w * 0.5));
+                        ctx.lineTo(Math.cos(a) * (ring.r + ring.w * 0.5), Math.sin(a) * (ring.r + ring.w * 0.5));
+                        ctx.stroke();
+                    }
+                });
+
+                // Linhas radiais de juntas de pedra convergindo para a torre
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.36)';
+                ctx.lineWidth = 1.6;
+                for (let a = 0; a < 24; a++) {
+                    const ang = (a * Math.PI) / 12;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(ang) * 90, Math.sin(ang) * 90);
+                    ctx.lineTo(Math.cos(ang) * 384, Math.sin(ang) * 384);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+
+                // Sombra ambiente projetada pelo Castelo e pelo Muro Norte sobre o piso da praça
+                const northShadow = ctx.createLinearGradient(0, 325 - camY, 0, 375 - camY);
+                northShadow.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
+                northShadow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+                ctx.fillStyle = northShadow;
+                ctx.fillRect(340 - camX, 325 - camY, 1220, 50);
+            }
+
+            // Passeio de pedra reforçada do Cais Sul (y: 2895..2945)
+            const dockY = 2895 - camY;
+            if (dockY < viewH && dockY + 55 > 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(0, dockY, viewW, 52);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, dockY);
+                ctx.lineTo(viewW, dockY);
+                ctx.moveTo(0, dockY + 52);
+                ctx.lineTo(viewW, dockY + 52);
+                ctx.stroke();
+            }
+
+            // Oceano ao sul (y >= 2947)
+            const seaY = 2947 - camY;
+            if (seaY < viewH) {
+                const seaGrad = ctx.createLinearGradient(0, seaY, 0, seaY + 520);
+                seaGrad.addColorStop(0, '#0284c7');
+                seaGrad.addColorStop(0.5, '#0369a1');
+                seaGrad.addColorStop(1, '#075985');
+                ctx.fillStyle = seaGrad;
+                ctx.fillRect(0, seaY, viewW, viewH - seaY);
+
+                // Espuma das ondas batendo na parede do cais (fixa no mundo)
+                const now = Date.now() * 0.0022;
+                const shoreFoam = Math.sin(now * 1.4) * 3;
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+                ctx.fillRect(0, seaY, viewW, 5 + shoreFoam);
+
+                // Simulação de ondas ancoradas nas coordenadas do mundo (não acompanham o jogador)
+                const worldStartX = Math.floor(camX / 180) * 180 - 180;
+                const worldStartY = Math.max(2972, Math.floor(camY / 52) * 52);
+
+                for (let worldY = worldStartY; worldY < camY + viewH + 52; worldY += 52) {
+                    const rowIdx = Math.round(worldY / 52);
+                    const rowShift = (rowIdx % 2) * 90;
+                    const sy = worldY - camY;
+
+                    for (let worldX = worldStartX; worldX < camX + viewW + 180; worldX += 180) {
+                        const phase = now + worldX * 0.015 + worldY * 0.025;
+                        const waveX = worldX + rowShift + Math.sin(phase) * 12 - camX;
+                        const waveY = sy + Math.cos(phase * 1.2) * 2.5;
+
+                        // Sombra sutil da ondulação
+                        ctx.strokeStyle = 'rgba(12, 74, 110, 0.45)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(waveX, waveY + 4);
+                        ctx.quadraticCurveTo(waveX + 20, waveY - 1, waveX + 40, waveY + 4);
+                        ctx.quadraticCurveTo(waveX + 60, waveY + 9, waveX + 80, waveY + 4);
+                        ctx.stroke();
+
+                        // Crista iluminada da onda
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(waveX, waveY);
+                        ctx.quadraticCurveTo(waveX + 20, waveY - 5, waveX + 40, waveY);
+                        ctx.quadraticCurveTo(waveX + 60, waveY + 5, waveX + 80, waveY);
+                        ctx.stroke();
+
+                        // Brilho de espuma na crista
+                        ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+                        ctx.fillRect(waveX + 14, waveY - 3, 14, 2);
+                    }
+                }
+            }
+        }
+
+        // Prédios e casas residenciais maiores ao redor do Castelo e da Praça com detalhes arquitetônicos
+        function drawSurroundingBuildings2D(camX, camY) {
+            const buildings = [
+                // Casas/Prédios flanqueando o Castelo no topo (maiores)
+                { x: 35, y: 18, w: 305, h: 315, wall: '#e7dec8', roof: '#475569', floors: 3 },
+                { x: 1560, y: 18, w: 305, h: 315, wall: '#e5d8b0', roof: '#7c2d12', floors: 3 },
+                // Prédios residenciais na lateral esquerda da praça
+                { x: 35, y: 360, w: 315, h: 230, wall: '#efe6d5', roof: '#1e3a8a', floors: 2 },
+                { x: 35, y: 620, w: 315, h: 230, wall: '#e6dcc8', roof: '#14532d', floors: 2 },
+                // Prédios residenciais na lateral direita da praça
+                { x: 1550, y: 360, w: 315, h: 230, wall: '#efe6d5', roof: '#7f1d1d', floors: 2 },
+                { x: 1550, y: 620, w: 315, h: 230, wall: '#e6dcc8', roof: '#115e59', floors: 2 },
+                // Casas e prédios maiores atrás das lojas ao longo da avenida
+                { x: 45, y: 1045, w: 365, h: 255, wall: '#ede4d3', roof: '#334155', floors: 3 },
+                { x: 45, y: 1345, w: 365, h: 255, wall: '#e5dcc5', roof: '#7c2d12', floors: 3 },
+                { x: 45, y: 1645, w: 365, h: 255, wall: '#f2eadb', roof: '#1e3a8a', floors: 3 },
+                { x: 45, y: 1945, w: 365, h: 255, wall: '#ede4d3', roof: '#14532d', floors: 3 },
+                { x: 45, y: 2245, w: 365, h: 255, wall: '#e5dcc5', roof: '#581c87', floors: 3 },
+                { x: 45, y: 2545, w: 365, h: 255, wall: '#f2eadb', roof: '#7f1d1d', floors: 3 },
+                { x: 1490, y: 1045, w: 365, h: 255, wall: '#ede4d3', roof: '#14532d', floors: 3 },
+                { x: 1490, y: 1345, w: 365, h: 255, wall: '#e5dcc5', roof: '#7f1d1d', floors: 3 },
+                { x: 1490, y: 1645, w: 365, h: 255, wall: '#f2eadb', roof: '#475569', floors: 3 },
+                { x: 1490, y: 1945, w: 365, h: 255, wall: '#ede4d3', roof: '#1e3a8a', floors: 3 },
+                { x: 1490, y: 2245, w: 365, h: 255, wall: '#e5dcc5', roof: '#7c2d12', floors: 3 },
+                { x: 1490, y: 2545, w: 365, h: 255, wall: '#f2eadb', roof: '#115e59', floors: 3 }
+            ];
+
+            buildings.forEach((b) => {
+                const bx = b.x - camX;
+                const by = b.y - camY;
+
+                // Sombra projetada realista
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+                ctx.fillRect(bx + 16, by + 18, b.w, b.h);
+
+                // Base de pedra (soclo)
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(bx, by + b.h - 14, b.w, 14);
+
+                // Parede frontal quadrada
+                ctx.fillStyle = b.wall;
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 2.5;
+                ctx.fillRect(bx, by + 44, b.w, b.h - 58);
+                ctx.strokeRect(bx, by + 44, b.w, b.h - 58);
+
+                // Pilastras laterais de canto (cunhais)
+                ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+                ctx.fillRect(bx, by + 44, 14, b.h - 58);
+                ctx.fillRect(bx + b.w - 14, by + 44, 14, b.h - 58);
+
+                // Telhado em perspectiva trapezoidal com telhas
+                ctx.fillStyle = b.roof;
+                ctx.beginPath();
+                ctx.moveTo(bx - 10, by + 44);
+                ctx.lineTo(bx + 18, by);
+                ctx.lineTo(bx + b.w - 18, by);
+                ctx.lineTo(bx + b.w + 10, by + 44);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Linhas de telhas no telhado
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+                ctx.lineWidth = 1.5;
+                for (let tx = bx + 24; tx < bx + b.w - 20; tx += 22) {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, by + 2);
+                    ctx.lineTo(tx - 6, by + 42);
+                    ctx.stroke();
+                }
+
+                // Chaminé de tijolos
+                ctx.fillStyle = '#7f1d1d';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.fillRect(bx + b.w - 56, by - 14, 24, 26);
+                ctx.strokeRect(bx + b.w - 56, by - 14, 24, 26);
+
+                // Cornija dupla
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(bx - 6, by + 44, b.w + 12, 8);
+                ctx.strokeRect(bx - 6, by + 44, b.w + 12, 8);
+
+                // Janelas retangulares detalhadas com venezianas, verga e peitoril
+                const cols = b.w > 330 ? 4 : 3;
+                const winW = 36;
+                const winH = 36;
+                const gapX = (b.w - 28 - cols * winW) / (cols + 1);
+                for (let f = 0; f < b.floors; f++) {
+                    const wy = by + 64 + f * 52;
+                    if (wy + winH > by + b.h - 56) break;
+                    if (f > 0) {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                        ctx.fillRect(bx + 2, wy - 10, b.w - 4, 4);
+                    }
+                    for (let c = 0; c < cols; c++) {
+                        const wx = bx + 14 + gapX + c * (winW + gapX);
+                        ctx.fillStyle = b.roof;
+                        ctx.fillRect(wx - 6, wy, 5, winH);
+                        ctx.fillRect(wx + winW + 1, wy, 5, winH);
+
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.fillRect(wx, wy, winW, winH);
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(wx, wy, winW, winH);
+
+                        ctx.beginPath();
+                        ctx.moveTo(wx + winW / 2, wy);
+                        ctx.lineTo(wx + winW / 2, wy + winH);
+                        ctx.moveTo(wx, wy + winH / 2);
+                        ctx.lineTo(wx + winW, wy + winH / 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#cbd5e1';
+                        ctx.fillRect(wx - 4, wy + winH, winW + 8, 5);
+                    }
+                }
+
+                // Porta dupla com moldura de pedra no térreo
+                const doorW = 48;
+                const doorH = 52;
+                const dx = bx + b.w / 2 - doorW / 2;
+                const dy = by + b.h - doorH;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(dx - 5, dy - 5, doorW + 10, doorH + 5);
+                ctx.fillStyle = '#5c2804';
+                ctx.fillRect(dx, dy, doorW, doorH);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(dx, dy, doorW, doorH);
+                ctx.beginPath();
+                ctx.moveTo(dx + doorW / 2, dy);
+                ctx.lineTo(dx + doorW / 2, dy + doorH);
+                ctx.stroke();
+            });
+        }
+
+        function drawPalaceAndExecutionTower(camX, camY) {
+            const cx = 950 - camX;
+            const topY = 16 - camY;
+
+            // Castelo / Palácio de Loguetown monumental com detalhes arquitetônicos precisos
+            const palW = 1180;
+            const palH = 315;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.fillRect(cx - palW / 2 + 18, topY + 20, palW, palH);
+
+            ctx.fillStyle = '#f5efe6';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cx - palW / 2, topY + 28, palW, palH - 28);
+            ctx.strokeRect(cx - palW / 2, topY + 28, palW, palH - 28);
+
+            // Telhado superior em perspectiva
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(cx - palW / 2 - 12, topY + 28);
+            ctx.lineTo(cx - palW / 2 + 26, topY);
+            ctx.lineTo(cx + palW / 2 - 26, topY);
+            ctx.lineTo(cx + palW / 2 + 12, topY + 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Balaustrada no topo da cornija do Castelo
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(cx - palW / 2 - 6, topY + 28, palW + 12, 12);
+            ctx.strokeRect(cx - palW / 2 - 6, topY + 28, palW + 12, 12);
+            for (let bx = cx - palW / 2 + 8; bx < cx + palW / 2 - 8; bx += 16) {
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(bx, topY + 30, 5, 8);
+            }
+
+            // Torres laterais maiores com cúpulas nervuradas e pináculos
+            [-430, 430].forEach((ox) => {
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(cx + ox - 3, topY - 62, 6, 18);
+                ctx.fillRect(cx + ox - 12, topY - 46, 24, 6);
+
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx + ox - 76, topY + 22);
+                ctx.lineTo(cx + ox - 46, topY - 42);
+                ctx.lineTo(cx + ox + 46, topY - 42);
+                ctx.lineTo(cx + ox + 76, topY + 22);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                [-24, 0, 24].forEach((rx) => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + ox + rx * 0.6, topY - 40);
+                    ctx.lineTo(cx + ox + rx, topY + 20);
+                    ctx.stroke();
+                });
+            });
+
+            // Corpo central avançado com frontão triangular e relógio
+            ctx.fillStyle = '#faf5ed';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cx - 190, topY + 12, 380, palH - 12);
+            ctx.strokeRect(cx - 190, topY + 12, 380, palH - 12);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(cx - 210, topY + 12);
+            ctx.lineTo(cx, topY - 46);
+            ctx.lineTo(cx + 210, topY + 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Relógio clássico do Castelo
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(cx, topY - 12, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx, topY - 12);
+            ctx.lineTo(cx, topY - 23);
+            ctx.moveTo(cx, topY - 12);
+            ctx.lineTo(cx + 8, topY - 12);
+            ctx.stroke();
+
+            // Duas fileiras de janelas altas nas alas laterais do Castelo
+            for (let row = 0; row < 2; row++) {
+                const wy = topY + 56 + row * 84;
+                for (let wx = cx - 545; wx <= cx + 515; wx += 44) {
+                    if (Math.abs(wx - cx) < 205) continue;
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.fillRect(wx, wy, 26, 48);
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(wx, wy, 26, 48);
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(wx - 3, wy + 48, 32, 5);
+                }
+            }
+
+            // Colunas estriadas clássicas na fachada central
+            for (let colX = cx - 172; colX <= cx + 156; colX += 46) {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2;
+                ctx.fillRect(colX, topY + 34, 16, palH - 34);
+                ctx.strokeRect(colX, topY + 34, 16, palH - 34);
+            }
+
+            // Escadaria de mármore e Torre da Plataforma de Execução de Gol D. Roger
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            for (let s = 0; s < 5; s++) {
+                ctx.fillRect(cx - 105 - s * 8, topY + palH - 28 + s * 6, 210 + s * 16, 7);
+                ctx.strokeRect(cx - 105 - s * 8, topY + palH - 28 + s * 6, 210 + s * 16, 7);
+            }
+
+            const towX = cx;
+            const towTop = topY + 132;
+            const towBot = topY + palH + 115;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.fillRect(towX - 54, towTop + 14, 122, towBot - towTop);
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(towX - 56, towTop + 14, 112, towBot - towTop - 14);
+            ctx.lineWidth = 3;
+            for (let ty = towTop + 14; ty < towBot - 20; ty += 36) {
+                ctx.beginPath();
+                ctx.moveTo(towX - 56, ty);
+                ctx.lineTo(towX + 56, ty + 36);
+                ctx.moveTo(towX + 56, ty);
+                ctx.lineTo(towX - 56, ty + 36);
+                ctx.stroke();
+            }
+
+            // Tablado superior da execução
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(towX - 70, towTop, 140, 18);
+            ctx.strokeRect(towX - 70, towTop, 140, 18);
+
+            // Placa dourada na base da torre
+            ctx.fillStyle = '#eab308';
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(towX - 115, towBot - 8, 230, 26);
+            ctx.strokeRect(towX - 115, towBot - 8, 230, 26);
+            ctx.fillStyle = '#3f1d09';
+            ctx.font = '800 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('EXECUÇÃO DE GOL D. ROGER', towX, towBot + 9);
+        }
+
+        function drawPlazaProps2D(camX, camY) {
+            // Duas fontes geométricas da praça
+            [600, 1300].forEach((fx) => {
+                const x = fx - camX;
+                const y = 580 - camY;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.fillRect(x - 52, y - 42, 114, 96);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 3;
+                ctx.fillRect(x - 56, y - 48, 112, 96);
+                ctx.strokeRect(x - 56, y - 48, 112, 96);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(x - 44, y - 36, 88, 72);
+                ctx.strokeRect(x - 44, y - 36, 88, 72);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(x - 16, y - 16, 32, 32);
+                ctx.strokeRect(x - 16, y - 16, 32, 32);
+
+                ctx.fillStyle = '#e0f2fe';
+                ctx.fillRect(x - 7, y - 7, 14, 14);
+            });
+
+            // Base e postes das duas barracas da praça (toldos desenhados acima para oclusão)
+            [510, 1390].forEach((bx) => {
+                const x = bx - camX;
+                const y = 718 - camY;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.fillRect(x - 46, y + 6, 102, 26);
+
+                ctx.fillStyle = '#78350f';
+                ctx.strokeStyle = '#3f1d09';
+                ctx.lineWidth = 2.5;
+                ctx.fillRect(x - 50, y - 2, 100, 28);
+                ctx.strokeRect(x - 50, y - 2, 100, 28);
+
+                ctx.fillStyle = '#5c2804';
+                ctx.fillRect(x - 44, y - 30, 8, 28);
+                ctx.fillRect(x + 36, y - 30, 8, 28);
+            });
+        }
+
+        // Toldos das barracas desenhados acima dos personagens (oclusão 2.5D)
+        function drawBoothCanopiesOverhead(camX, camY) {
+            [
+                { bx: 510, color: '#b91c1c' },
+                { bx: 1390, color: '#1d4ed8' }
+            ].forEach((b) => {
+                const x = b.bx - camX;
+                const y = 718 - camY;
+
+                for (let i = 0; i < 6; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? b.color : '#ffffff';
+                    ctx.fillRect(x - 54 + i * 18, y - 48, 18, 20);
+                }
+                ctx.strokeStyle = '#3f1d09';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x - 54, y - 48, 108, 20);
+            });
+        }
+
+        function drawShop2D(shop, camX, camY) {
+            const sx = shop.x - camX;
+            const sy = shop.y - camY;
+
+            // Sombra projetada realista
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.fillRect(sx + 10, sy + 12, shop.w, shop.h);
+
+            // Parede principal da loja
+            ctx.fillStyle = '#f5ebd6';
+            ctx.strokeStyle = '#3f1d09';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(sx, sy + 32, shop.w, shop.h - 32);
+            ctx.strokeRect(sx, sy + 32, shop.w, shop.h - 32);
+
+            // Telhado trapezoidal em perspectiva
+            ctx.fillStyle = shop.roof;
+            ctx.beginPath();
+            ctx.moveTo(sx - 8, sy + 32);
+            ctx.lineTo(sx + 14, sy);
+            ctx.lineTo(sx + shop.w - 14, sy);
+            ctx.lineTo(sx + shop.w + 8, sy + 32);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Placa com o nome da loja
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#6b3714';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(sx + 18, sy + 40, shop.w - 36, 26);
+            ctx.strokeRect(sx + 18, sy + 40, shop.w - 36, 26);
+
+            ctx.fillStyle = '#3f1d09';
+            ctx.font = '800 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(shop.label, sx + shop.w / 2, sy + 57);
+
+            const stripes = 10;
+            const sw = (shop.w - 16) / stripes;
+            for (let i = 0; i < stripes; i++) {
+                ctx.fillStyle = i % 2 === 0 ? shop.awning : '#ffffff';
+                ctx.fillRect(sx + 8 + i * sw, sy + 70, sw + 0.5, 22);
+            }
+            ctx.strokeStyle = '#3f1d09';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(sx + 8, sy + 70, shop.w - 16, 22);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.fillRect(sx + 10, sy + 92, shop.w - 20, 6);
+
+            const doorW = 56;
+            const winW = 145;
+            const doorX = shop.side === 'left' ? sx + shop.w - doorW - 22 : sx + 22;
+            const winX = shop.side === 'left' ? sx + 24 : sx + shop.w - winW - 24;
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(winX, sy + 104, winW, 56);
+
+            if (shop.itemType === 'swords') {
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 3;
+                [28, 72, 116].forEach((ox) => {
+                    ctx.beginPath();
+                    ctx.moveTo(winX + ox - 8, sy + 150);
+                    ctx.lineTo(winX + ox + 8, sy + 112);
+                    ctx.stroke();
+                });
+            } else if (shop.itemType === 'barrels') {
+                ctx.fillStyle = '#92400e';
+                [22, 62, 102].forEach((ox) => {
+                    ctx.fillRect(winX + ox, sy + 124, 24, 32);
+                });
+            } else if (shop.itemType === 'potions') {
+                ['#f43f5e', '#38bdf8', '#22c55e', '#eab308'].forEach((col, idx) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(winX + 18 + idx * 30, sy + 128, 16, 26);
+                });
+            } else if (shop.itemType === 'books') {
+                ['#ef4444', '#3b82f6', '#eab308', '#a855f7', '#22c55e'].forEach((col, idx) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(winX + 16 + idx * 24, sy + 122, 16, 34);
+                });
+            } else {
+                ctx.fillStyle = '#f59e0b';
+                [24, 64, 104].forEach((ox) => {
+                    ctx.fillRect(winX + ox, sy + 128, 22, 24);
+                });
+            }
+
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+            ctx.fillRect(winX, sy + 104, winW, 56);
+            ctx.strokeStyle = '#3f1d09';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(winX, sy + 104, winW, 56);
+
+            ctx.beginPath();
+            ctx.moveTo(winX + winW / 2, sy + 104);
+            ctx.lineTo(winX + winW / 2, sy + 160);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(winX - 4, sy + 160, winW + 8, 6);
+
+            ctx.fillStyle = '#6b3714';
+            ctx.fillRect(doorX, sy + 102, doorW, 82);
+            ctx.strokeRect(doorX, sy + 102, doorW, 82);
+
+            ctx.beginPath();
+            ctx.moveTo(doorX + doorW / 2, sy + 102);
+            ctx.lineTo(doorX + doorW / 2, sy + 184);
+            ctx.stroke();
+
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(doorX + doorW / 2 - 7, sy + 142, 4, 8);
+            ctx.fillRect(doorX + doorW / 2 + 3, sy + 142, 4, 8);
+        }
+
+        function drawPalmTree2D(wx, wy, camX, camY) {
+            const px = wx - camX;
+            const py = wy - camY;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+            ctx.fillRect(px - 18, py - 4, 44, 14);
+
+            // Tronco em segmentos
+            ctx.fillStyle = '#78350f';
+            ctx.strokeStyle = '#3f1d09';
+            ctx.lineWidth = 2;
+            for (let s = 0; s < 5; s++) {
+                ctx.fillRect(px - 7 + s * 1.5, py - 76 + s * 15, 14, 16);
+                ctx.strokeRect(px - 7 + s * 1.5, py - 76 + s * 15, 14, 16);
+            }
+
+            // Folhas da palmeira
+            ctx.fillStyle = '#15803d';
+            ctx.strokeStyle = '#052e16';
+            const fronds = [
+                [-48, -82, -16, -92],
+                [48, -82, 16, -92],
+                [-42, -62, -14, -84],
+                [42, -62, 14, -84],
+                [0, -106, 0, -86]
+            ];
+            fronds.forEach(([x1, y1, x2, y2]) => {
+                ctx.beginPath();
+                ctx.moveTo(px, py - 80);
+                ctx.lineTo(px + x1, py + y1);
+                ctx.lineTo(px + x2, py + y2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            });
+        }
+
+        // Arco "Loguetown" quadrado com muro de entrada muito maior e mais imponente (y = 920)
+        function drawLoguetownArchOverhead(camX, camY) {
+            const cx = 950 - camX;
+            const ay = 920 - camY;
+
+            const leftWallW = 590;
+            const rightWallW = 590;
+            const wallH = 88;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+            ctx.fillRect(cx - 140 - leftWallW, ay + 12, leftWallW, 38);
+            ctx.fillRect(cx + 140, ay + 12, rightWallW, 38);
+
+            [
+                { wx: cx - 140 - leftWallW, ww: leftWallW },
+                { wx: cx + 140, ww: rightWallW }
+            ].forEach((m) => {
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.fillRect(m.wx, ay - wallH + 34, m.ww, wallH);
+                ctx.strokeRect(m.wx, ay - wallH + 34, m.ww, wallH);
+
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                for (let row = 0; row < 4; row++) {
+                    const by = ay - wallH + 34 + row * 22;
+                    ctx.beginPath();
+                    ctx.moveTo(m.wx, by);
+                    ctx.lineTo(m.wx + m.ww, by);
+                    ctx.stroke();
+                    const offset = (row % 2) * 24;
+                    for (let bx = m.wx + offset; bx < m.wx + m.ww; bx += 48) {
+                        ctx.beginPath();
+                        ctx.moveTo(bx, by);
+                        ctx.lineTo(bx, by + 22);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(m.wx - 4, ay - wallH + 22, m.ww + 8, 14);
+                ctx.strokeStyle = '#1e293b';
+                ctx.strokeRect(m.wx - 4, ay - wallH + 22, m.ww + 8, 14);
+
+                for (let ax = m.wx + 12; ax < m.wx + m.ww - 24; ax += 44) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillRect(ax, ay - wallH + 8, 24, 14);
+                    ctx.strokeRect(ax, ay - wallH + 8, 24, 14);
+                }
+            });
+
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.fillRect(cx - 156, ay - 76, 30, 112);
+            ctx.strokeRect(cx - 156, ay - 76, 30, 112);
+            ctx.fillRect(cx + 126, ay - 76, 30, 112);
+            ctx.strokeRect(cx + 126, ay - 76, 30, 112);
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(cx - 162, ay - 84, 42, 10);
+            ctx.strokeRect(cx - 162, ay - 84, 42, 10);
+            ctx.fillRect(cx + 120, ay - 84, 42, 10);
+            ctx.strokeRect(cx + 120, ay - 84, 42, 10);
+
+            ctx.fillStyle = '#3f1d09';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 166, ay - 46);
+            ctx.lineTo(cx, ay - 102);
+            ctx.lineTo(cx + 166, ay - 46);
+            ctx.lineTo(cx + 166, ay - 26);
+            ctx.lineTo(cx, ay - 80);
+            ctx.lineTo(cx - 166, ay - 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#365314';
+            ctx.strokeStyle = '#1a2e05';
+            ctx.lineWidth = 3.5;
+            ctx.fillRect(cx - 118, ay - 96, 236, 46);
+            ctx.strokeRect(cx - 118, ay - 96, 236, 46);
+
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(cx - 112, ay - 90, 5, 5);
+            ctx.fillRect(cx + 107, ay - 90, 5, 5);
+            ctx.fillRect(cx - 112, ay - 56, 5, 5);
+            ctx.fillRect(cx + 107, ay - 56, 5, 5);
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '800 19px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Loguetown', cx, ay - 67);
+        }
+
+        // =========================================================================
+        // 3. PERSONAGENS PIXEL ART ESTILO STARDEW VALLEY (SABO & NPCS)
+        // =========================================================================
+        function drawCharacter2D(charData, sx, sy, walkCycle) {
+            const bob = Math.sin(walkCycle) * 2.5;
+            const legSwing = Math.sin(walkCycle) * 4;
+
+            // Sombra no chão
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
+            ctx.beginPath();
+            ctx.ellipse(sx, sy + 4, 14, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (charData.isSabo) {
+                // Cano de aço nas costas do Sabo
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(sx - 13, sy - 34 + bob);
+                ctx.lineTo(sx + 14, sy - 4 + bob);
+                ctx.stroke();
+
+                // Pernas e botas
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(sx - 9, sy - 14 + legSwing * 0.4, 7, 13);
+                ctx.fillRect(sx + 2, sy - 14 - legSwing * 0.4, 7, 13);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(sx - 9, sy - 4 + legSwing * 0.4, 7, 5);
+                ctx.fillRect(sx + 2, sy - 4 - legSwing * 0.4, 7, 5);
+
+                // Sobretudo azul-marinho e lenço branco no peito
+                ctx.fillStyle = '#172554';
+                ctx.fillRect(sx - 12, sy - 32 + bob, 24, 19);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(sx - 5, sy - 30 + bob, 10, 10);
+
+                // Cabeça e cabelo loiro
+                ctx.fillStyle = '#fed7aa';
+                ctx.fillRect(sx - 10, sy - 46 + bob, 20, 14);
+                // Cicatriz no olho esquerdo
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(sx - 8, sy - 42 + bob, 5, 4);
+                // Olhos
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(sx - 6, sy - 41 + bob, 2, 3);
+                ctx.fillRect(sx + 4, sy - 41 + bob, 2, 3);
+
+                // Cabelo loiro ondulado
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(sx - 12, sy - 49 + bob, 24, 7);
+                ctx.fillRect(sx - 12, sy - 44 + bob, 4, 8);
+                ctx.fillRect(sx + 8, sy - 44 + bob, 4, 8);
+
+                // Cartola preta com óculos azuis
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(sx - 16, sy - 52 + bob, 32, 4);
+                ctx.fillRect(sx - 11, sy - 64 + bob, 22, 12);
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(sx - 11, sy - 56 + bob, 22, 3);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(sx - 9, sy - 59 + bob, 7, 5);
+                ctx.fillRect(sx + 2, sy - 59 + bob, 7, 5);
+            } else {
+                // NPC genérico estilizado
+                ctx.fillStyle = charData.pants || '#1e293b';
+                ctx.fillRect(sx - 8, sy - 14 + legSwing * 0.4, 6, 13);
+                ctx.fillRect(sx + 2, sy - 14 - legSwing * 0.4, 6, 13);
+
+                ctx.fillStyle = charData.shirt || '#3b82f6';
+                ctx.fillRect(sx - 11, sy - 31 + bob, 22, 18);
+
+                ctx.fillStyle = '#fed7aa';
+                ctx.fillRect(sx - 9, sy - 45 + bob, 18, 14);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(sx - 5, sy - 40 + bob, 2, 3);
+                ctx.fillRect(sx + 3, sy - 40 + bob, 2, 3);
+
+                if (charData.hasCap) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(sx - 10, sy - 50 + bob, 20, 6);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillRect(sx - 9, sy - 53 + bob, 18, 4);
+                } else {
+                    ctx.fillStyle = charData.hair || '#475569';
+                    ctx.fillRect(sx - 10, sy - 49 + bob, 20, 6);
+                }
+            }
+        }
+
+        // =========================================================================
+        // 4. DESENHO DA CABINE INTERNA DO GOING MERRY E DO COMPUTADOR FOCADO
+        // =========================================================================
+        function drawCabinScene() {
+            ctx.fillStyle = '#140c07';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const roomW = 920;
+            const roomH = 570;
+            // Diminuir o zoom da cabine para caber com folga abaixo do HUD superior
+            const availH = Math.max(360, canvas.height - 135);
+            const availW = Math.max(520, canvas.width - 80);
+            const cabinScale = Math.min(0.84, availW / roomW, availH / roomH);
+
+            ctx.save();
+            const scaledW = roomW * cabinScale;
+            const scaledH = roomH * cabinScale;
+            const offsetX = Math.floor((canvas.width - scaledW) / 2);
+            const offsetY = Math.floor((canvas.height - scaledH) / 2) + 34;
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(cabinScale, cabinScale);
+
+            const rx = 0;
+            const ry = 0;
+
+            // Paredes creme/bege aconchegantes com gradiente de iluminação e vigas de madeira realistas
+            const wallGrad = ctx.createLinearGradient(0, ry, 0, ry + 138);
+            wallGrad.addColorStop(0, '#e3d5bc');
+            wallGrad.addColorStop(0.5, '#efe5d1');
+            wallGrad.addColorStop(1, '#dfd0b4');
+            ctx.fillStyle = wallGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 6;
+            ctx.fillRect(rx, ry, roomW, 138);
+            ctx.strokeRect(rx, ry, roomW, 138);
+
+            // Rodapé e vigas verticais de madeira com relevo
+            ctx.fillStyle = '#5c2804';
+            ctx.fillRect(rx, ry + 126, roomW, 12);
+            ctx.fillStyle = '#854d0e';
+            ctx.fillRect(rx, ry + 126, roomW, 3);
+            [0, 225, 454, 685, 908].forEach((vx) => {
+                const beamGrad = ctx.createLinearGradient(rx + vx, 0, rx + vx + 12, 0);
+                beamGrad.addColorStop(0, '#451a03');
+                beamGrad.addColorStop(0.5, '#78350f');
+                beamGrad.addColorStop(1, '#3f1d09');
+                ctx.fillStyle = beamGrad;
+                ctx.fillRect(rx + vx, ry, 12, 138);
+            });
+
+            // Piso claro quadriculado de ladrilhos com chanfro e brilho sutil
+            const floorY = ry + 138;
+            const floorH = roomH - 138;
+            const tile = 22;
+            ctx.fillStyle = '#f3efe6';
+            ctx.fillRect(rx, floorY, roomW, floorH);
+
+            for (let ty = floorY; ty < ry + roomH; ty += tile) {
+                for (let tx = rx; tx < rx + roomW; tx += tile) {
+                    const row = Math.floor((ty - floorY) / tile);
+                    const col = Math.floor((tx - rx) / tile);
+                    const tw = Math.min(tile, rx + roomW - tx);
+                    const th = Math.min(tile, ry + roomH - ty);
+                    ctx.fillStyle = (row + col) % 2 === 0 ? '#f7f4ed' : '#e8e1d3';
+                    ctx.fillRect(tx, ty, tw, th);
+                    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                    ctx.fillRect(tx + 1, ty + 1, tw - 2, 2);
+                }
+            }
+
+            // Linhas de rejunte do piso quadriculado
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+            ctx.lineWidth = 1.2;
+            for (let ty = floorY; ty <= ry + roomH; ty += tile) {
+                ctx.beginPath();
+                ctx.moveTo(rx, ty);
+                ctx.lineTo(rx + roomW, ty);
+                ctx.stroke();
+            }
+            for (let tx = rx; tx <= rx + roomW; tx += tile) {
+                ctx.beginPath();
+                ctx.moveTo(tx, floorY);
+                ctx.lineTo(tx, ry + roomH);
+                ctx.stroke();
+            }
+
+            // Sombra da parede sobre o piso
+            const wallShadow = ctx.createLinearGradient(0, floorY, 0, floorY + 24);
+            wallShadow.addColorStop(0, 'rgba(45, 19, 5, 0.28)');
+            wallShadow.addColorStop(1, 'rgba(45, 19, 5, 0)');
+            ctx.fillStyle = wallShadow;
+            ctx.fillRect(rx, floorY, roomW, 24);
+
+            // Folhas de rascunho e bolinhas de papel espalhadas pelo piso
+            const papers = [
+                [210, 175], [275, 220], [235, 345], [295, 425], [355, 460],
+                [565, 195], [605, 260], [545, 445], [260, 275], [595, 385]
+            ];
+            papers.forEach(([px, py], idx) => {
+                if (idx % 2 === 0) {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                    ctx.fillRect(rx + px + 2, ry + py + 2, 16, 12);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1;
+                    ctx.fillRect(rx + px, ry + py, 16, 12);
+                    ctx.strokeRect(rx + px, ry + py, 16, 12);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(rx + px + 3, ry + py + 3, 6, 4);
+                } else {
+                    ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+                    ctx.beginPath();
+                    ctx.arc(rx + px + 2, ry + py + 2, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.arc(rx + px, ry + py, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            });
+
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(rx, ry, roomW, roomH);
+
+            // Símbolo Vermelho dos Piratas do Sol no centro da parede com relevo
+            const sunX = rx + roomW / 2;
+            const sunY = ry + 66;
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.arc(sunX + 3, sunY + 3, 28, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sunGrad = ctx.createRadialGradient(sunX - 8, sunY - 8, 4, sunX, sunY, 36);
+            sunGrad.addColorStop(0, '#ef4444');
+            sunGrad.addColorStop(1, '#991b1b');
+            ctx.fillStyle = sunGrad;
+            ctx.beginPath();
+            for (let i = 0; i < 24; i++) {
+                const r = i % 2 === 0 ? 36 : 22;
+                const a = (i * Math.PI) / 12;
+                const px = sunX + Math.cos(a) * r;
+                const py = sunY + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Duas vigias redondas realistas com moldura de latão, parafusos e reflexo no vidro
+            [rx + 295, rx + 615].forEach((wx) => {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.beginPath();
+                ctx.arc(wx + 3, ry + 69, 30, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(wx, ry + 66, 28, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(wx, ry + 66, 28, 0, Math.PI);
+                ctx.fill();
+
+                // Reflexo diagonal no vidro
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(wx - 9, ry + 56, 10, 5, -0.6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ca8a04';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.arc(wx, ry + 66, 28, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = '#713f12';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(wx, ry + 66, 31, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // Mapa-Múndi emoldurado na parede direita
+            const wMapX = rx + 712;
+            const wMapY = ry + 26;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+            ctx.fillRect(wMapX + 4, wMapY + 4, 96, 62);
+            ctx.fillStyle = '#bae6fd';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 3.5;
+            ctx.fillRect(wMapX, wMapY, 96, 62);
+            ctx.strokeRect(wMapX, wMapY, 96, 62);
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(wMapX + 12, wMapY + 14, 22, 16);
+            ctx.fillRect(wMapX + 20, wMapY + 34, 14, 18);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(wMapX + 46, wMapY + 12, 34, 20);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(wMapX + 54, wMapY + 34, 20, 16);
+
+            // Estante Alta de Livros com sombreamento 2.5D e lombadas detalhadas
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.fillRect(rx + 28, ry + 150, 134, 14);
+            const shelfGrad = ctx.createLinearGradient(rx + 24, ry + 54, rx + 156, ry + 152);
+            shelfGrad.addColorStop(0, '#78350f');
+            shelfGrad.addColorStop(1, '#451a03');
+            ctx.fillStyle = shelfGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(rx + 24, ry + 54, 132, 98);
+            ctx.strokeRect(rx + 24, ry + 54, 132, 98);
+            ctx.fillStyle = '#2d1305';
+            ctx.fillRect(rx + 30, ry + 62, 120, 38);
+            ctx.fillRect(rx + 30, ry + 104, 120, 38);
+            const bookCols = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#dc2626'];
+            for (let row = 0; row < 2; row++) {
+                bookCols.forEach((col, i) => {
+                    ctx.fillStyle = col;
+                    ctx.fillRect(rx + 34 + i * 16, ry + 66 + row * 42, 13, 34);
+                    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                    ctx.fillRect(rx + 36 + i * 16, ry + 70 + row * 42, 9, 3);
+                });
+            }
+
+            // Barril cilíndrico realista ao lado da estante com pilha de jornais
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.ellipse(rx + 206, ry + 156, 26, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            const barrelGrad = ctx.createLinearGradient(rx + 184, 0, rx + 228, 0);
+            barrelGrad.addColorStop(0, '#5c2804');
+            barrelGrad.addColorStop(0.45, '#9a4409');
+            barrelGrad.addColorStop(1, '#451a03');
+            ctx.fillStyle = barrelGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(rx + 184, ry + 106, 44, 48);
+            ctx.strokeRect(rx + 184, ry + 106, 44, 48);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(rx + 184, ry + 119);
+            ctx.lineTo(rx + 228, ry + 119);
+            ctx.moveTo(rx + 184, ry + 141);
+            ctx.lineTo(rx + 228, ry + 141);
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(rx + 188, ry + 94, 36, 12);
+            ctx.strokeRect(rx + 188, ry + 94, 36, 12);
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(rx + 192, ry + 97, 10, 6);
+
+            // Mesa com frascos de poções de vidro com brilho + cômoda com jarro terracota
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.fillRect(rx + 694, ry + 152, 198, 14);
+            ctx.fillStyle = '#6b3714';
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(rx + 690, ry + 96, 130, 56);
+            ctx.strokeRect(rx + 690, ry + 96, 130, 56);
+            ['#f43f5e', '#38bdf8', '#22c55e', '#c084fc'].forEach((col, idx) => {
+                const px = rx + 712 + idx * 28;
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(px, ry + 120, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(px - 3, ry + 106, 6, 8);
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(px - 2.5, ry + 103, 5, 4);
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                ctx.beginPath();
+                ctx.arc(px - 3, ry + 117, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Cômoda de madeira com gavetas e jarro terracota sombreado
+            ctx.fillStyle = '#d4a373';
+            ctx.strokeStyle = '#5c2804';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(rx + 830, ry + 100, 62, 52);
+            ctx.strokeRect(rx + 830, ry + 100, 62, 52);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rx + 836, ry + 106, 50, 18);
+            ctx.strokeRect(rx + 836, ry + 128, 50, 18);
+            const jugGrad = ctx.createRadialGradient(rx + 857, ry + 82, 3, rx + 861, ry + 86, 15);
+            jugGrad.addColorStop(0, '#ea580c');
+            jugGrad.addColorStop(1, '#9a3412');
+            ctx.fillStyle = jugGrad;
+            ctx.strokeStyle = '#431407';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(rx + 861, ry + 86, 12, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Pesos grandes de treino com brilho metálico
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.ellipse(rx + 85, ry + 242, 56, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            const barGrad = ctx.createLinearGradient(0, ry + 202, 0, ry + 210);
+            barGrad.addColorStop(0, '#f8fafc');
+            barGrad.addColorStop(1, '#64748b');
+            ctx.fillStyle = barGrad;
+            ctx.fillRect(rx + 36, ry + 202, 98, 8);
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.fillRect(rx + 26, ry + 184, 16, 44);
+            ctx.strokeRect(rx + 26, ry + 184, 16, 44);
+            ctx.fillRect(rx + 44, ry + 190, 10, 32);
+            ctx.strokeRect(rx + 44, ry + 190, 10, 32);
+            ctx.fillRect(rx + 116, ry + 190, 10, 32);
+            ctx.strokeRect(rx + 116, ry + 190, 10, 32);
+            ctx.fillRect(rx + 128, ry + 184, 16, 44);
+            ctx.strokeRect(rx + 128, ry + 184, 16, 44);
+
+            // Porta de saída para o Convés
+            ctx.fillStyle = '#2d1305';
+            ctx.strokeStyle = '#9a4409';
+            ctx.lineWidth = 4;
+            ctx.fillRect(rx, ry + 275, 24, 72);
+            ctx.strokeRect(rx, ry + 275, 24, 72);
+            ctx.fillStyle = '#b45309';
+            ctx.font = '800 11px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('◀ CONVÉS', rx + 32, ry + 314);
+
+            // Caixas de carga com relevo 2.5D, mapas enrolados e jornais
+            const crates = [
+                { x: 26, y: 365, w: 54, h: 42, hasMap: true },
+                { x: 26, y: 412, w: 54, h: 42, hasNews: true }
+            ];
+            crates.forEach((c) => {
+                ctx.fillStyle = 'rgba(0,0,0,0.22)';
+                ctx.fillRect(rx + c.x + 4, ry + c.y + 4, c.w, c.h);
+                ctx.fillStyle = '#d99b66';
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2;
+                ctx.fillRect(rx + c.x, ry + c.y, c.w, c.h);
+                ctx.strokeRect(rx + c.x, ry + c.y, c.w, c.h);
+                ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                ctx.fillRect(rx + c.x + 2, ry + c.y + 2, c.w - 4, 4);
+                if (c.hasMap) {
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(rx + c.x + 8, ry + c.y + 6, 38, 22);
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.strokeRect(rx + c.x + 8, ry + c.y + 6, 38, 22);
+                }
+                if (c.hasNews) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(rx + c.x + 10, ry + c.y + 8, 34, 18);
+                    ctx.strokeStyle = '#64748b';
+                    ctx.strokeRect(rx + c.x + 10, ry + c.y + 8, 34, 18);
+                }
+            });
+
+            // Pilha alta de livros coloridos no chão com páginas detalhadas
+            const stackX = rx + 215;
+            const stackY = ry + 485;
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(stackX + 18, stackY + 10, 22, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ['#78350f', '#15803d', '#eab308', '#dc2626', '#1d4ed8', '#991b1b'].forEach((bcol, bi) => {
+                const by = stackY - bi * 8;
+                const ox = (bi % 2) * 3;
+                ctx.fillStyle = bcol;
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(stackX + ox, by, 34, 8);
+                ctx.strokeRect(stackX + ox, by, 34, 8);
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(stackX + ox + 3, by + 2, 28, 3);
+            });
+
+            // Rede de descanso com trama texturizada
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.ellipse(rx + 102, ry + 542, 66, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(rx + 32, ry + 468, 6, 72);
+            ctx.fillRect(rx + 166, ry + 468, 6, 72);
+            const hamGrad = ctx.createLinearGradient(0, ry + 476, 0, ry + 516);
+            hamGrad.addColorStop(0, '#fef3c7');
+            hamGrad.addColorStop(1, '#fde68a');
+            ctx.fillStyle = hamGrad;
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(rx + 35, ry + 476);
+            ctx.quadraticCurveTo(rx + 102, ry + 524, rx + 169, ry + 476);
+            ctx.quadraticCurveTo(rx + 102, ry + 504, rx + 35, ry + 476);
+            ctx.fill();
+            ctx.stroke();
+
+            // Barril deitado com caveira pirata + Violino detalhado à direita
+            const sbX = rx + 845;
+            const sbY = ry + 205;
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath();
+            ctx.ellipse(sbX, sbY + 26, 32, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.save();
+            ctx.translate(sbX, sbY);
+            ctx.rotate(-0.35);
+            const sideBarrelGrad = ctx.createLinearGradient(0, -18, 0, 18);
+            sideBarrelGrad.addColorStop(0, '#854d0e');
+            sideBarrelGrad.addColorStop(0.5, '#5c2804');
+            sideBarrelGrad.addColorStop(1, '#3f1d09');
+            ctx.fillStyle = sideBarrelGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(-26, -18, 52, 36);
+            ctx.strokeRect(-26, -18, 52, 36);
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-10, -8);
+            ctx.lineTo(10, 8);
+            ctx.moveTo(10, -8);
+            ctx.lineTo(-10, 8);
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(0, -2, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Violino envernizado com cordas e queixeira
+            ctx.fillStyle = 'rgba(0,0,0,0.26)';
+            ctx.beginPath();
+            ctx.ellipse(rx + 768, ry + 258, 26, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            const vioGrad = ctx.createRadialGradient(rx + 764, ry + 228, 3, rx + 768, ry + 232, 20);
+            vioGrad.addColorStop(0, '#d97706');
+            vioGrad.addColorStop(1, '#78350f');
+            ctx.fillStyle = vioGrad;
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(rx + 768, ry + 232, 14, 19, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillRect(rx + 770, ry + 194, 5, 24);
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rx + 772, ry + 195);
+            ctx.lineTo(rx + 766, ry + 244);
+            ctx.stroke();
+
+            // Tapete vermelho oval com borda dourada no centro
+            ctx.fillStyle = '#7f1d1d';
+            ctx.strokeStyle = '#eab308';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.ellipse(rx + 455, ry + 315, 180, 90, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mesa central com profundidade 3D e textura de madeira
+            const mtX = rx + 345;
+            const mtY = ry + 245;
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.fillRect(mtX + 12, mtY + 86, 210, 22);
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(mtX + 14, mtY + 74, 192, 26);
+            const tableGrad = ctx.createLinearGradient(mtX, mtY, mtX, mtY + 76);
+            tableGrad.addColorStop(0, '#9a4409');
+            tableGrad.addColorStop(1, '#6b3714');
+            ctx.fillStyle = tableGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(mtX, mtY, 220, 76);
+            ctx.strokeRect(mtX, mtY, 220, 76);
+
+            // Mapa náutico sobre a mesa
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(mtX + 20, mtY + 16, 86, 46);
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(mtX + 30, mtY + 48);
+            ctx.lineTo(mtX + 94, mtY + 24);
+            ctx.stroke();
+
+            // Chapéu de Palha do Luffy sombreado sobre a mesa
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(mtX + 143, mtY + 45, 26, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#a16207';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(mtX + 142, mtY + 42, 26, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(mtX + 142, mtY + 38, 14, Math.PI, 0);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(mtX + 128, mtY + 35, 28, 4);
+
+            // Prato de porcelana com carne assada e osso
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(mtX + 190, mtY + 44, 20, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(mtX + 174, mtY + 41, 32, 4);
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath();
+            ctx.ellipse(mtX + 190, mtY + 43, 12, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mesa Isolada com o Computador Grande com Papel de Parede Windows (canto inferior direito)
+            const pcTableX = rx + 668;
+            const pcTableY = ry + 325;
+            ctx.fillStyle = 'rgba(0,0,0,0.34)';
+            ctx.fillRect(pcTableX + 14, pcTableY + 102, 204, 24);
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(pcTableX + 12, pcTableY + 86, 188, 28);
+            const pcDeskGrad = ctx.createLinearGradient(pcTableX, pcTableY, pcTableX, pcTableY + 88);
+            pcDeskGrad.addColorStop(0, '#854d0e');
+            pcDeskGrad.addColorStop(1, '#5c2804');
+            ctx.fillStyle = pcDeskGrad;
+            ctx.strokeStyle = '#2d1305';
+            ctx.lineWidth = 3;
+            ctx.fillRect(pcTableX, pcTableY, 212, 88);
+            ctx.strokeRect(pcTableX, pcTableY, 212, 88);
+
+            // Monitor Grande com fundo clássico Windows (céu azul + colina verde + barra de tarefas)
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(pcTableX + 52, pcTableY + 8, 108, 56);
+            ctx.strokeRect(pcTableX + 52, pcTableY + 8, 108, 56);
+
+            const mScrX = pcTableX + 57;
+            const mScrY = pcTableY + 13;
+            const mScrW = 98;
+            const mScrH = 46;
+            // Céu azul Windows
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(mScrX, mScrY, mScrW, mScrH);
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillRect(mScrX, mScrY + 12, mScrW, 18);
+            // Colina verde estilo Windows XP
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(mScrX, mScrY + 30);
+            ctx.quadraticCurveTo(mScrX + 46, mScrY + 20, mScrX + mScrW, mScrY + 34);
+            ctx.lineTo(mScrX + mScrW, mScrY + mScrH);
+            ctx.lineTo(mScrX, mScrY + mScrH);
+            ctx.closePath();
+            ctx.fill();
+            // Barra de tarefas Windows e botão Iniciar
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillRect(mScrX, mScrY + mScrH - 7, mScrW, 7);
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(mScrX, mScrY + mScrH - 7, 16, 7);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(pcTableX + 64, pcTableY + 70, 84, 13);
+
+            // Estante divisória baixa de madeira no canto inferior direito
+            ctx.fillStyle = '#c89d6c';
+            ctx.strokeStyle = '#5c2804';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(rx + 668, ry + 482, 212, 54);
+            ctx.strokeRect(rx + 668, ry + 482, 212, 54);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1.8;
+            [498, 514].forEach((sy) => {
+                ctx.beginPath();
+                ctx.moveTo(rx + 672, ry + sy);
+                ctx.lineTo(rx + 876, ry + sy);
+                ctx.stroke();
+            });
+
+            // Desenhar Sabo dentro da cabine
+            drawCharacter2D(
+                { isSabo: true },
+                rx + state.cabinPlayer.x,
+                ry + state.cabinPlayer.y,
+                state.cabinPlayer.walkCycle
+            );
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 5. COLISÕES, MOVIMENTAÇÃO E TRANSIÇÕES DE CENA
+        // =========================================================================
+        function canMoveOverworld2D(nx, ny) {
+            // Bloqueio sólido da base do muro e pilares do portão de Loguetown (passagem livre entre x: 826..1074)
+            if (ny > 926 && ny < 962 && (nx < 826 || nx > 1074)) {
+                return false;
+            }
+
+            // Praça de Execução (y: 350..926 — permite andar atrás do muro até encostar nele)
+            if (ny <= 926) {
+                if (nx < 370 || nx > 1530 || ny < 350) return false;
+                if (nx > 850 && nx < 1050 && ny < 480) return false;
+                if (Math.abs(nx - 600) < 72 && Math.abs(ny - 580) < 68) return false;
+                if (Math.abs(nx - 1300) < 72 && Math.abs(ny - 580) < 68) return false;
+                // Colisão apenas na base/balcão das barracas (permitindo passar por trás dos toldos)
+                if (Math.abs(nx - 510) < 62 && ny > 704 && ny < 744) return false;
+                if (Math.abs(nx - 1390) < 62 && ny > 704 && ny < 744) return false;
+                return true;
+            }
+
+            // Passagem sob a placa Loguetown, Avenida Comercial estreita e Cais (y: 926..2945)
+            if (ny > 926 && ny <= 2945) {
+                if (ny >= 1025 && ny <= 2890) {
+                    if (nx < 814 || nx > 1086) return false;
+                } else if (ny >= 962) {
+                    if (nx < 430 || nx > 1470) return false;
+                }
+                for (const s of shopsData) {
+                    if (nx > s.x - 14 && nx < s.x + s.w + 14 && ny > s.y - 14 && ny < s.y + s.h + 14) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            // Prancha de Embarque (y: 2945..3130)
+            if (ny > 2945 && ny < 3130) {
+                return Math.abs(nx - 950) <= 36;
+            }
+
+            // Convés amplo do Going Merry e corredor de entrada para a casinha (y: 3130..3236)
+            if (ny >= 3130 && ny <= 3236) {
+                // Corredor de entrada até a porta do quarto da casinha (x: 1105..1195, y: 3198..3236)
+                if (nx >= 1105 && ny >= 3198) {
+                    return nx <= 1195 && ny <= 3236;
+                }
+                return nx >= 635 && nx <= 1105;
+            }
+
+            return false;
+        }
+
+        function canMoveCabin(nx, ny) {
+            if (nx < 34 || nx > 886 || ny < 168 || ny > 536) return false;
+            // Mesa central (x: 345..565, y: 245..325)
+            if (nx > 330 && nx < 580 && ny > 235 && ny < 342) return false;
+            // Mesa do computador (x: 668..880, y: 325..425)
+            if (nx > 652 && nx < 885 && ny > 315 && ny < 438) return false;
+            // Estante divisória inferior direita (x: 668..880, y: 482..536)
+            if (nx > 654 && nx < 885 && ny > 472) return false;
+            // Pesos (x: 26..144, y: 184..245)
+            if (nx < 155 && ny > 175 && ny < 252) return false;
+            // Caixas + Rede inferior esquerda (x: 26..172, y: 360..540)
+            if (nx < 180 && ny > 355) return false;
+            // Pilha de livros no chão (x: 215..252, y: 445..495)
+            if (nx > 202 && nx < 262 && ny > 435 && ny < 502) return false;
+            return true;
+        }
+
+        function openDialogue(speaker, role, avatar, lines) {
+            state.dialogue.active = true;
+            state.dialogue.speaker = speaker;
+            state.dialogue.role = role;
+            state.dialogue.avatar = avatar;
+            state.dialogue.lines = lines;
+            state.dialogue.index = 0;
+            renderDialogueBox();
+        }
+
+        function renderDialogueBox() {
+            const box = document.getElementById('dialogueBox');
+            if (!state.dialogue.active) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            document.getElementById('dialogueSpeaker').textContent = state.dialogue.speaker;
+            document.getElementById('dialogueRole').textContent = state.dialogue.role;
+            document.getElementById('dialogueAvatar').textContent = state.dialogue.avatar;
+            document.getElementById('dialogueContent').textContent = state.dialogue.lines[state.dialogue.index];
+        }
+
+        function advanceDialogue() {
+            if (!state.dialogue.active) return;
+            state.dialogue.index++;
+            if (state.dialogue.index >= state.dialogue.lines.length) {
+                state.dialogue.active = false;
+            }
+            renderDialogueBox();
+        }
+
+        document.getElementById('btnNextDialogue').addEventListener('click', advanceDialogue);
+
+        function triggerInteraction() {
+            if (state.dialogue.active) {
+                advanceDialogue();
+                return;
+            }
+            if (state.scene === 'COMPUTER') {
+                state.scene = 'CABIN';
+                return;
+            }
+            const item = state.nearbyInteractable;
+            if (!item) return;
+
+            if (item.type === 'npc') {
+                openDialogue(item.data.name, item.data.role, item.data.avatar, item.data.dialogues);
+            } else if (item.type === 'execution_tower') {
+                openDialogue(
+                    'Plataforma de Execução',
+                    'Marco Histórico de Loguetown',
+                    '⚔️',
+                    [
+                        'Aqui o Rei dos Piratas Gol D. Roger deu início à Grande Era dos Piratas com suas últimas palavras!',
+                        'Sabo observa a torre com determinação antes de seguir rumo ao porto.'
+                    ]
+                );
+            } else if (item.type === 'shop') {
+                openDialogue(item.data.label, 'Comércio de Loguetown', '🏪', [item.data.desc]);
+            } else if (item.type === 'enter_cabin') {
+                state.scene = 'CABIN';
+                state.cabinPlayer.x = 70;
+                state.cabinPlayer.y = 315;
+                document.getElementById('hudLocation').textContent = 'Cabine do Going Merry';
+                document.getElementById('questText').textContent = 'Cabine do Going Merry • Aproxime-se do computador à direita e pressione [E]';
+            } else if (item.type === 'exit_cabin') {
+                state.scene = 'OVERWORLD';
+                state.player.x = 1135;
+                state.player.y = 3215;
+                document.getElementById('hudLocation').textContent = 'Convés do Going Merry';
+                document.getElementById('questText').textContent = 'Explore Loguetown • [WASD/Setas] Andar • Siga ao sul até o Porto e o Going Merry';
+            } else if (item.type === 'computer') {
+                state.scene = 'COMPUTER';
+                state.portExeOpen = false;
+                state.nearbyInteractable = null;
+            } else if (item.type === 'cabin_table') {
+                openDialogue(
+                    'Mesa de Navegação & Provisões',
+                    'Going Merry',
+                    '👒',
+                    [
+                        'Sobre a mesa estão o mapa da rota para a Reverse Mountain, o Chapéu de Palha do Luffy e um prato farto de comida!'
+                    ]
+                );
+            }
+        }
+
+        // Controles de Teclado, Mouse e Touch
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            state.keys[key] = true;
+
+            if (key === 'e' || key === ' ') {
+                e.preventDefault();
+                triggerInteraction();
+            } else if (key === 'escape') {
+                if (state.dialogue.active) {
+                    state.dialogue.active = false;
+                    renderDialogueBox();
+                } else if (state.scene === 'COMPUTER') {
+                    if (state.portExeOpen) {
+                        state.portExeOpen = false;
+                        document.getElementById('portExeWindow').classList.add('hidden');
+                    } else {
+                        state.scene = 'CABIN';
+                    }
+                }
+                document.getElementById('guideModal').classList.add('hidden');
+            } else if (key === 'm') {
+                toggleMusic();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            state.keys[e.key.toLowerCase()] = false;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (state.scene !== 'COMPUTER') return;
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            for (const btn of state.computerButtons) {
+                if (mx >= btn.x && mx <= btn.x + btn.w && my >= btn.y && my <= btn.y + btn.h) {
+                    if (btn.action === 'exit') {
+                        state.portExeOpen = false;
+                        document.getElementById('portExeWindow').classList.add('hidden');
+                        state.scene = 'CABIN';
+                    } else if (btn.action === 'open_port_exe') {
+                        state.portExeOpen = true;
+                        const frame = document.getElementById('portExeFrame');
+                        if (!frame.src || frame.src === window.location.href) {
+                            frame.src = 'https://myportifolio-72mc.onrender.com/';
+                        }
+                    }
+                    break;
+                }
+            }
+        });
+
+        document.getElementById('btnClosePortExe').addEventListener('click', () => {
+            state.portExeOpen = false;
+            document.getElementById('portExeWindow').classList.add('hidden');
+        });
+
+        document.querySelectorAll('#mobileControls [data-dir]').forEach((btn) => {
+            const dir = btn.getAttribute('data-dir');
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                state.touchDir = dir;
+            });
+            btn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                state.touchDir = null;
+            });
+        });
+        document.getElementById('btnMobileInteract').addEventListener('click', triggerInteraction);
+
+        // =========================================================================
+        // 6. LOOP PRINCIPAL DE ATUALIZAÇÃO E RENDERIZAÇÃO
+        // =========================================================================
+        let lastTime = performance.now();
+
+        function update(dt) {
+            // Relógio do jogo
+            state.timeAccumulator += dt;
+            if (state.timeAccumulator >= 2.5) {
+                state.timeAccumulator = 0;
+                state.gameMinutes = (state.gameMinutes + 10) % (24 * 60);
+                const hh = String(Math.floor(state.gameMinutes / 60)).padStart(2, '0');
+                const mm = String(state.gameMinutes % 60).padStart(2, '0');
+                document.getElementById('hudTime').textContent = `${hh}:${mm}`;
+            }
+
+            if (state.dialogue.active || state.scene === 'COMPUTER') {
+                document.getElementById('interactPrompt').classList.add('hidden');
+                return;
+            }
+
+            let dx = 0;
+            let dy = 0;
+            if (state.keys['w'] || state.keys['arrowup'] || state.touchDir === 'up') dy -= 1;
+            if (state.keys['s'] || state.keys['arrowdown'] || state.touchDir === 'down') dy += 1;
+            if (state.keys['a'] || state.keys['arrowleft'] || state.touchDir === 'left') dx -= 1;
+            if (state.keys['d'] || state.keys['arrowright'] || state.touchDir === 'right') dx += 1;
+
+            if (dx !== 0 && dy !== 0) {
+                dx *= 0.7071;
+                dy *= 0.7071;
+            }
+
+            if (state.scene === 'OVERWORLD') {
+                const p = state.player;
+                if (dx !== 0 || dy !== 0) {
+                    const nx = p.x + dx * p.speed * dt;
+                    const ny = p.y + dy * p.speed * dt;
+                    if (canMoveOverworld2D(nx, p.y)) p.x = nx;
+                    if (canMoveOverworld2D(p.x, ny)) p.y = ny;
+                    p.walkCycle += dt * 12;
+                } else {
+                    p.walkCycle = 0;
+                }
+
+                // Atualizar nome da localização no HUD
+                const locEl = document.getElementById('hudLocation');
+                if (p.y < 920) locEl.textContent = 'Praça de Execução';
+                else if (p.y < 2890) locEl.textContent = 'Avenida Comercial';
+                else if (p.y < 3155) locEl.textContent = 'Porto de Loguetown';
+                else locEl.textContent = 'Convés do Going Merry';
+
+                // Verificar interações próximas
+                let found = null;
+                for (const npc of npcsData) {
+                    if (Math.hypot(p.x - npc.x, p.y - npc.y) < 68) {
+                        found = { type: 'npc', label: `Conversar com ${npc.name}`, data: npc };
+                        break;
+                    }
+                }
+                if (!found && Math.hypot(p.x - 950, p.y - 490) < 88) {
+                    found = { type: 'execution_tower', label: 'Plataforma de Execução de Gol D. Roger' };
+                }
+                if (!found) {
+                    for (const s of shopsData) {
+                        const doorX = s.side === 'left' ? s.x + s.w - 10 : s.x + 10;
+                        const doorY = s.y + s.h - 35;
+                        if (Math.hypot(p.x - doorX, p.y - doorY) < 68) {
+                            found = { type: 'shop', label: s.label, data: s };
+                            break;
+                        }
+                    }
+                }
+                if (!found && Math.hypot(p.x - 1155, p.y - 3212) < 88) {
+                    found = { type: 'enter_cabin', label: 'Entrar na Cabine do Going Merry' };
+                }
+                state.nearbyInteractable = found;
+
+                // Atualizar movimentação livre em 8 direções dos 26 NPCs
+                for (const npc of npcsData) {
+                    if (Math.hypot(p.x - npc.x, p.y - npc.y) < 62) {
+                        npc.walkCycle = 0;
+                        continue;
+                    }
+                    npc.moveTimer -= dt;
+                    if (npc.moveTimer <= 0) {
+                        npc.moveTimer = 1.4 + Math.random() * 2.2;
+                        if (Math.random() < 0.14) {
+                            npc.dirX = 0;
+                            npc.dirY = 0;
+                        } else {
+                            const angle = Math.random() * Math.PI * 2;
+                            npc.dirX = Math.cos(angle);
+                            npc.dirY = Math.sin(angle);
+                        }
+                    }
+                    if (npc.dirX !== 0 || npc.dirY !== 0) {
+                        const nx = npc.x + npc.dirX * npc.speed * dt;
+                        const ny = npc.y + npc.dirY * npc.speed * dt;
+                        const b = npc.bounds;
+                        if (nx >= b.minX && nx <= b.maxX && ny >= b.minY && ny <= b.maxY && canMoveOverworld2D(nx, ny)) {
+                            npc.x = nx;
+                            npc.y = ny;
+                            npc.walkCycle += dt * 10;
+                        } else {
+                            // Escolhe nova direção aleatória livre ao encontrar obstáculo
+                            const newAngle = Math.random() * Math.PI * 2;
+                            npc.dirX = Math.cos(newAngle);
+                            npc.dirY = Math.sin(newAngle);
+                            npc.moveTimer = 0.8 + Math.random();
+                        }
+                    } else {
+                        npc.walkCycle = 0;
+                    }
+                }
+
+            } else if (state.scene === 'CABIN') {
+                const cp = state.cabinPlayer;
+                if (dx !== 0 || dy !== 0) {
+                    const nx = cp.x + dx * cp.speed * dt;
+                    const ny = cp.y + dy * cp.speed * dt;
+                    if (canMoveCabin(nx, cp.y)) cp.x = nx;
+                    if (canMoveCabin(cp.x, ny)) cp.y = ny;
+                    cp.walkCycle += dt * 12;
+                } else {
+                    cp.walkCycle = 0;
+                }
+
+                let found = null;
+                if (cp.x < 85 && Math.abs(cp.y - 310) < 55) {
+                    found = { type: 'exit_cabin', label: 'Voltar ao Convés do Going Merry' };
+                } else if (Math.hypot(cp.x - 675, cp.y - 375) < 88) {
+                    found = { type: 'computer', label: 'Acessar Computador de Bordo' };
+                } else if (Math.hypot(cp.x - 455, cp.y - 355) < 78) {
+                    found = { type: 'cabin_table', label: 'Inspecionar Mapa e Chapéu de Palha' };
+                }
+                state.nearbyInteractable = found;
+            }
+
+            // Atualizar prompt flutuante
+            const promptEl = document.getElementById('interactPrompt');
+            if (state.nearbyInteractable && state.scene !== 'COMPUTER') {
+                promptEl.classList.remove('hidden');
+                document.getElementById('interactLabel').textContent = state.nearbyInteractable.label;
+            } else {
+                promptEl.classList.add('hidden');
+            }
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const hudTopLeftEl = document.getElementById('hudTopLeft');
+
+            if (state.scene === 'OVERWORLD') {
+                hudTopLeftEl.classList.remove('hidden');
+                const cityLeft = 25;
+                const cityRight = 1875;
+                const cityWidth = cityRight - cityLeft; // 1850px centralizados em x = 950
+                // Zoom mais afastado na cidade para enquadrar melhor as praças, prédios e o porto
+                const baseZoom = 0.82;
+                const zoom = Math.max(baseZoom, canvas.width / cityWidth);
+                const viewW = canvas.width / zoom;
+                const viewH = canvas.height / zoom;
+
+                const camX = Math.max(cityLeft, Math.min(cityRight - viewW, state.player.x - viewW / 2));
+                const camY = Math.max(0, Math.min(3440 - viewH, state.player.y - viewH / 2));
+
+                ctx.save();
+                if (zoom !== 1) ctx.scale(zoom, zoom);
+
+                drawTiledGround2D(camX, camY, viewW, viewH);
+                drawSurroundingBuildings2D(camX, camY);
+                drawPalaceAndExecutionTower(camX, camY);
+                drawPlazaProps2D(camX, camY);
+                shopsData.forEach((shop) => drawShop2D(shop, camX, camY));
+                [460, 660, 1240, 1440].forEach((px) => drawPalmTree2D(px, 2915, camX, camY));
+
+                drawGoingMerry2D(camX, camY);
+
+                // Ordenar Sabo e NPCs por Y (Y-sorting)
+                const entities = [
+                    { y: state.player.y, draw: () => drawCharacter2D({ isSabo: true }, state.player.x - camX, state.player.y - camY, state.player.walkCycle) },
+                    ...npcsData.map((npc) => ({
+                        y: npc.y,
+                        draw: () => drawCharacter2D(npc, npc.x - camX, npc.y - camY, npc.walkCycle || 0)
+                    }))
+                ];
+                entities.sort((a, b) => a.y - b.y);
+                entities.forEach((ent) => ent.draw());
+
+                // Mastro/verga superior do Going Merry, toldos das barracas e Arco "Loguetown" POR CIMA dos personagens
+                drawGoingMerryMastOverhead(camX, camY);
+                drawBoothCanopiesOverhead(camX, camY);
+                drawLoguetownArchOverhead(camX, camY);
+
+                ctx.restore();
+            } else if (state.scene === 'CABIN') {
+                hudTopLeftEl.classList.remove('hidden');
+                document.getElementById('portExeWindow').classList.add('hidden');
+                drawCabinScene();
+            } else if (state.scene === 'COMPUTER') {
+                hudTopLeftEl.classList.add('hidden');
+                drawFocusedComputerScene();
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
