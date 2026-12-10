@@ -6598,7 +6598,7 @@
 // Verifica condição: o bloco associado só é executado se ela for verdadeira.
                         if (!frame.src || frame.src === window.location.href) {
 // Atribui ou atualiza variável/estado com a expressão à direita.
-                            frame.src = 'https://myportifolio-72mc.onrender.com/';
+                            frame.src = 'https://mypersonalportifolioonepiece.onrender.com';
 // Fecha o bloco/objeto iniciado anteriormente.
                         }
 // Fecha o bloco/objeto iniciado anteriormente.

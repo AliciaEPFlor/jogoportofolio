@@ -63,7 +63,7 @@ O guia disponível dentro do jogo também apresenta esse percurso.
 
 O computador de bordo abre o portfólio hospedado em:
 
-- https://myportifolio-72mc.onrender.com/
+- https://mypersonalportifolioonepiece.onrender.com
 
 A janela oferece um botão para abrir o portfólio em uma nova aba. O endereço é configurado no HTML.
 
@@ -84,4 +84,4 @@ jogoport/
 
 ## Autoria
 
-Projeto de portfólio web desenvolvido no contexto do curso Técnico em Desenvolvimento de Sistemas.
+Projeto de portfólio web desenvolvido no contexto do curso Técnico em Desenvolvimento de Sistemas com a parceria de um desenvolvedor autonomo de jogos.
