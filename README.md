@@ -1,4 +1,4 @@
-# JogoPortfólio — One Piece: Stardew Loguetown 2D (Sabo)
+# JogoPortfólio — One Piece: Stardew Loguetown 2D 
 
 ## Sobre o projeto
 

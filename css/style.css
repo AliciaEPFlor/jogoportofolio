@@ -1,0 +1,85 @@
+/* Comentário do código: observação para leitores, não é executado. */
+        * {
+/* Define a propriedade CSS 'box-sizing' como 'border-box;', ajustando estilo ou layout. */
+            box-sizing: border-box;
+/* Define a propriedade CSS 'user-select' como 'none;', ajustando estilo ou layout. */
+            user-select: none;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor 'body, html'. */
+        body, html {
+/* Define a propriedade CSS 'margin' como '0;', ajustando estilo ou layout. */
+            margin: 0;
+/* Define a propriedade CSS 'padding' como '0;', ajustando estilo ou layout. */
+            padding: 0;
+/* Define a propriedade CSS 'width' como '100%;', ajustando estilo ou layout. */
+            width: 100%;
+/* Define a propriedade CSS 'height' como '100%;', ajustando estilo ou layout. */
+            height: 100%;
+/* Define a propriedade CSS 'overflow' como 'hidden;', ajustando estilo ou layout. */
+            overflow: hidden;
+/* Define a propriedade CSS 'background-color' como '#0f172a;', ajustando estilo ou layout. */
+            background-color: #0f172a;
+/* Define a propriedade CSS 'font-family' como ''Inter', sans-serif;', ajustando estilo ou layout. */
+            font-family: 'Inter', sans-serif;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor 'canvas'. */
+        canvas {
+/* Define a propriedade CSS 'display' como 'block;', ajustando estilo ou layout. */
+            display: block;
+/* Define a propriedade CSS 'width' como '100%;', ajustando estilo ou layout. */
+            width: 100%;
+/* Define a propriedade CSS 'height' como '100%;', ajustando estilo ou layout. */
+            height: 100%;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor '.stardew-panel'. */
+        .stardew-panel {
+/* Define a propriedade CSS 'background' como 'linear-gradient(180deg, #f7e4bc 0%, #ebd09b 100%);', ajustando estilo ou layout. */
+            background: linear-gradient(180deg, #f7e4bc 0%, #ebd09b 100%);
+/* Define a propriedade CSS 'border' como '4px solid #6b3714;', ajustando estilo ou layout. */
+            border: 4px solid #6b3714;
+/* Define a propriedade CSS 'box-shadow' como '0 6px 0 #3f1d09, inset 0 2px 0 #fff6e0;', ajustando estilo ou layout. */
+            box-shadow: 0 6px 0 #3f1d09, inset 0 2px 0 #fff6e0;
+/* Define a propriedade CSS 'border-radius' como '10px;', ajustando estilo ou layout. */
+            border-radius: 10px;
+/* Define a propriedade CSS 'color' como '#3f1d09;', ajustando estilo ou layout. */
+            color: #3f1d09;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor '.stardew-btn'. */
+        .stardew-btn {
+/* Define a propriedade CSS 'background' como 'linear-gradient(180deg, #f9e8c5 0%, #e5c384 100%);', ajustando estilo ou layout. */
+            background: linear-gradient(180deg, #f9e8c5 0%, #e5c384 100%);
+/* Define a propriedade CSS 'border' como '3px solid #6b3714;', ajustando estilo ou layout. */
+            border: 3px solid #6b3714;
+/* Define a propriedade CSS 'box-shadow' como '0 3px 0 #3f1d09, inset 0 1px 0 #fff9eb;', ajustando estilo ou layout. */
+            box-shadow: 0 3px 0 #3f1d09, inset 0 1px 0 #fff9eb;
+/* Define a propriedade CSS 'border-radius' como '8px;', ajustando estilo ou layout. */
+            border-radius: 8px;
+/* Define a propriedade CSS 'color' como '#3f1d09;', ajustando estilo ou layout. */
+            color: #3f1d09;
+/* Define a propriedade CSS 'font-weight' como '700;', ajustando estilo ou layout. */
+            font-weight: 700;
+/* Define a propriedade CSS 'transition' como 'transform 0.08s ease;', ajustando estilo ou layout. */
+            transition: transform 0.08s ease;
+/* Define a propriedade CSS 'cursor' como 'pointer;', ajustando estilo ou layout. */
+            cursor: pointer;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor '.stardew-btn:hover'. */
+        .stardew-btn:hover {
+/* Define a propriedade CSS 'filter' como 'brightness(1.05);', ajustando estilo ou layout. */
+            filter: brightness(1.05);
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Inicia as regras CSS para o seletor '.stardew-btn:active'. */
+        .stardew-btn:active {
+/* Define a propriedade CSS 'transform' como 'translateY(2px);', ajustando estilo ou layout. */
+            transform: translateY(2px);
+/* Define a propriedade CSS 'box-shadow' como '0 1px 0 #3f1d09;', ajustando estilo ou layout. */
+            box-shadow: 0 1px 0 #3f1d09;
+/* Encerra o conjunto de regras CSS iniciado anteriormente. */
+        }
+/* Declaração/parte de regra CSS que configura a apresentação visual. */
